@@ -39,7 +39,7 @@ const cancelRequest = mutation({
           status: "revoked",
           endedBy: "observer",
           respondedAt: now,
-        });
+        }, "pending");
       }
       return null;
     } catch (error) {

@@ -26,7 +26,7 @@ const revokeLink = mutation({
         throw new Error("Forbidden");
       }
 
-      // Строки не удаляются (D-09): статус меняется у ВСЕХ строк пары, так как
+      // Строки не удаляются (D-09): статус меняется у ВСЕХ active-строк пары, так как
       // дубликаты возможны (check-then-insert в redeemCode). assertObserverAccess
       // (collect + some active) теряет доступ сразу (LINK-03).
       const pairLinks = await loadPairLinks(ctx, link.observerId, link.patientId);
@@ -46,7 +46,7 @@ const revokeLink = mutation({
           status: "revoked",
           endedBy: actor,
           respondedAt: now,
-        });
+        }, "active");
       }
       return null;
     } catch (error) {

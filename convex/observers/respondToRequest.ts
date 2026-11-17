@@ -37,7 +37,7 @@ const respondToRequest = mutation({
         current === "pending" &&
         isPendingExpired(effective.requestedAt ?? effective._creationTime, now)
       ) {
-        await patchPairLinks(ctx, pairLinks, { status: "expired" });
+        await patchPairLinks(ctx, pairLinks, { status: "expired" }, "pending");
         return { status: "expired" as const };
       }
 
@@ -51,9 +51,9 @@ const respondToRequest = mutation({
           status: "active",
           confirmedAt: now,
           respondedAt: now,
-        });
+        }, "pending");
       } else {
-        await patchPairLinks(ctx, pairLinks, { status: "declined", respondedAt: now });
+        await patchPairLinks(ctx, pairLinks, { status: "declined", respondedAt: now }, "pending");
       }
       return { status: result.next };
     } catch (error) {

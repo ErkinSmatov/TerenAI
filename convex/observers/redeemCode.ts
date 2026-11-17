@@ -18,7 +18,7 @@ import {
 import { PUSH_CATALOG } from "@/lib/notifications/pushCatalog";
 import { isQuietHours } from "@/lib/notifications/pushRules";
 import { pickLatestTokenRows } from "@/lib/notifications/tokenDedupe";
-import { loadPairLinks, patchPairLinks } from "./utils/pairLinks";
+import { loadPairLinks } from "./utils/pairLinks";
 
 const CODE_FORMAT = /^\d{5}$/;
 
@@ -147,7 +147,9 @@ const redeemCode = mutation({
         });
       } else {
         // Повторный запрос после revoked разрешён сразу (допущение A4).
-        await patchPairLinks(ctx, pairLinks, {
+        // Только эффективная строка: остальные строки пары (дубликаты) не
+        // трогаем, чтобы не стереть respondedAt/endedBy.
+        await ctx.db.patch(effective._id, {
           status: "pending",
           requestedAt: now,
           respondedAt: undefined,
