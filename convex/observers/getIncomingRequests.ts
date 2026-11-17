@@ -41,9 +41,11 @@ const getIncomingRequests = query({
           // D-08: скрываем просроченные до срабатывания cron.
           if (isPendingExpired(requestedAt, now)) return null;
 
-          // Пациенту раскрывается то же displayName, что в списке наблюдателей:
-          // он должен понимать, кому даёт доступ.
-          const summary = await resolveObserverSummary(ctx, effective.observerId);
+          // До подтверждения пациенту отдаём имя, а email/телефон только
+          // маскированными (WR-06): ошибившийся кодом не раскрывает контакты.
+          const summary = await resolveObserverSummary(ctx, effective.observerId, {
+            maskContacts: true,
+          });
           if (!summary) return null;
 
           return {
