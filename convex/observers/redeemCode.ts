@@ -25,11 +25,39 @@ type RedeemResult =
   | { ok: true; linkId: Id<"observerLinks">; status: LinkStatus }
   | { ok: false; error: RedeemErrorCode };
 
+// Старые клиенты (1.2.1(24)) ждут контракт до фазы 78: возвращается Id связи,
+// ошибки бросаются как Error. Новый клиент передаёт supportsPending: true и
+// получает RedeemResult. Бросок в legacy-ветке откатывает записи rate-limiter —
+// для старых клиентов это приемлемо, подбор всё равно режет observerCodeGlobal.
+const LEGACY_MESSAGES: Record<RedeemErrorCode, string> = {
+  [REDEEM_ERRORS.notFound]: "Code not found",
+  [REDEEM_ERRORS.self]: "Cannot observe yourself",
+  [REDEEM_ERRORS.notAccepted]: "Code not found",
+};
+
+function failure(error: RedeemErrorCode, supportsPending: boolean): RedeemResult {
+  if (!supportsPending) throw new Error(LEGACY_MESSAGES[error]);
+  return { ok: false, error };
+}
+
+function success(
+  linkId: Id<"observerLinks">,
+  status: LinkStatus,
+  supportsPending: boolean
+): RedeemResult {
+  // Legacy-клиент получает голый Id, как до фазы 78 (тип подменяется намеренно).
+  if (!supportsPending) return linkId as unknown as RedeemResult;
+  return { ok: true, linkId, status };
+}
+
 const redeemCode = mutation({
   args: {
     code: v.string(),
+    supportsPending: v.optional(v.boolean()),
   },
-  handler: async (ctx, { code }): Promise<RedeemResult> => {
+  handler: async (ctx, args): Promise<RedeemResult> => {
+    const { code } = args;
+    const supportsPending = args.supportsPending === true;
     try {
       const observerId = await getAuthUserId(ctx);
       if (observerId === null) throw new Error("Unauthorized");
@@ -37,7 +65,7 @@ const redeemCode = mutation({
       // Валидация формы кода до любого обращения к базе и до лимитов —
       // ничего не списывается, ответ неотличим от «нет такого кода».
       if (!CODE_FORMAT.test(code)) {
-        return { ok: false, error: REDEEM_ERRORS.notFound };
+        return failure(REDEEM_ERRORS.notFound, supportsPending);
       }
 
       // Три независимых лимита, все до поиска профиля:
@@ -63,13 +91,13 @@ const redeemCode = mutation({
       // После списания лимитов не бросать: исключение откатывает записи
       // rate-limiter вместе с мутацией, и перебор кода перестаёт ограничиваться.
       if (!patientProfile) {
-        return { ok: false, error: REDEEM_ERRORS.notFound };
+        return failure(REDEEM_ERRORS.notFound, supportsPending);
       }
 
       const patientId = patientProfile.userId;
       // См. комментарий выше: возвращаем результат, а не бросаем.
       if (patientId === observerId) {
-        return { ok: false, error: REDEEM_ERRORS.self };
+        return failure(REDEEM_ERRORS.self, supportsPending);
       }
 
       const now = Date.now();
@@ -86,17 +114,17 @@ const redeemCode = mutation({
 
       // D-10: текст нейтральный, слово declined в ответе не используется.
       if (result.kind === "cooldown") {
-        return { ok: false, error: REDEEM_ERRORS.notAccepted };
+        return failure(REDEEM_ERRORS.notAccepted, supportsPending);
       }
       if (result.kind === "forbidden") {
-        return { ok: false, error: REDEEM_ERRORS.notFound };
+        return failure(REDEEM_ERRORS.notFound, supportsPending);
       }
       // Идемпотентно (pending или active): без повторного push.
       if (result.kind === "noop") {
         if (!effective || current === null) {
-          return { ok: false, error: REDEEM_ERRORS.notFound };
+          return failure(REDEEM_ERRORS.notFound, supportsPending);
         }
-        return { ok: true, linkId: effective._id, status: current };
+        return success(effective._id, current, supportsPending);
       }
 
       let linkId: Id<"observerLinks">;
@@ -147,7 +175,7 @@ const redeemCode = mutation({
         }
       }
 
-      return { ok: true, linkId, status: "pending" };
+      return success(linkId, "pending", supportsPending);
     } catch (error) {
       logError("redeemCode error", error);
       throw error;

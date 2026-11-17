@@ -96,7 +96,7 @@ export default function MapsScreen() {
 
   const handleFilled = async (code: string) => {
     try {
-      const result = await redeemCode({ code });
+      const result = await redeemCode({ code, supportsPending: true });
       if (result.ok) {
         inputRef.current?.clear();
         setActiveTab(TAB_OBSERVED);
