@@ -40,18 +40,19 @@ const redeemCode = mutation({
         return { ok: false, error: REDEEM_ERRORS.notFound };
       }
 
-      // Два независимых лимита, оба до поиска профиля:
+      // Три независимых лимита, все до поиска профиля:
       // - по observerId — ограничивает одного вызывающего;
-      // - по самому коду — ограничивает попытки против ОДНОГО кода
-      //   независимо от числа аккаунтов, которыми его перебирают
-      //   (5-значный код — 100 000 значений, per-account лимит один
-      //   тривиально обходится созданием новых аккаунтов).
+      // - по паре (observerId, code) — повторы одного аккаунта против одного кода;
+      // - глобальный без key — потолок подбора 5-значного кода (100 000
+      //   значений) суммарно по всем аккаунтам; per-account лимит
+      //   обходится созданием новых аккаунтов.
+      await rateLimiter.limit(ctx, "observerCodeGlobal", { throws: true });
       await rateLimiter.limit(ctx, "observerCodeRedeem", {
         key: observerId,
         throws: true,
       });
       await rateLimiter.limit(ctx, "observerCodeGuess", {
-        key: code,
+        key: `${observerId}:${code}`,
         throws: true,
       });
 
