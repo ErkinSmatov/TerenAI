@@ -605,7 +605,7 @@ Plans:
 **Goal:** Любой наблюдатель получает доступ к данным пациента только после его явного подтверждения; врач отображается в карточке наблюдателя с пометкой «Врач».
 **Requirements**: LINK-01, LINK-02, LINK-03, LINK-04, LINK-05
 **Depends on:** Nothing (Phase 6 уже закрыта)
-**Plans:** 10/11 plans executed
+**Plans:** 11/11 plans complete
 
 Plans:
 **Wave 1**
@@ -635,7 +635,7 @@ Plans:
 
 **Wave 6** *(blocked on Wave 5 completion)*
 
-- [ ] 78-11-PLAN.md — обязательный status (шаг 2), полный набор проверок, сквозной сценарий (checkpoint)
+- [x] 78-11-PLAN.md — обязательный status (шаг 2), полный набор проверок, сквозной сценарий (checkpoint)
 
 **Success Criteria** (what must be TRUE):
 
