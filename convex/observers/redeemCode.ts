@@ -7,6 +7,7 @@ import logError from "@/lib/utils/logError";
 import { rateLimiter } from "../rateLimit";
 import {
   REDEEM_ERRORS,
+  isPendingExpired,
   normalizeLinkStatus,
   pickEffectiveLink,
   resolveTransition,
@@ -103,7 +104,16 @@ const redeemCode = mutation({
       const now = Date.now();
       const pairLinks = await loadPairLinks(ctx, observerId, patientId);
       const effective = pickEffectiveLink(pairLinks);
-      const current = effective ? normalizeLinkStatus(effective.status) : null;
+      let current = effective ? normalizeLinkStatus(effective.status) : null;
+      // D-08: pending старше 14 дней до срабатывания cron считается expired,
+      // иначе наблюдатель получил бы noop на мёртвый запрос.
+      if (
+        effective &&
+        current === "pending" &&
+        isPendingExpired(effective.requestedAt ?? effective._creationTime, now)
+      ) {
+        current = "expired";
+      }
       const result = resolveTransition({
         current,
         action: "request",
