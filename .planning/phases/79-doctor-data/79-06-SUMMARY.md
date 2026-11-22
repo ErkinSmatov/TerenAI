@@ -30,7 +30,7 @@ metrics:
 ## Задачи
 
 1. Серверная запись и удаление с recordedAt (36ba48e)
-2. MeasurementTimePicker и форма давления (коммит задачи 2, см. git log)
+2. MeasurementTimePicker и форма давления (8de1c96)
 
 ## Проверка
 
