@@ -11,6 +11,9 @@
 import type * as ResendOTP from "../ResendOTP.js";
 import type * as TelegramOTP from "../TelegramOTP.js";
 import type * as WhatsAppOTP from "../WhatsAppOTP.js";
+import type * as aggregates_recalcDay from "../aggregates/recalcDay.js";
+import type * as aggregates_resolveUserTimezone from "../aggregates/resolveUserTimezone.js";
+import type * as aggregates_scheduleDayRecalc from "../aggregates/scheduleDayRecalc.js";
 import type * as ai from "../ai.js";
 import type * as auth from "../auth.js";
 import type * as badges_checkAndAwardBadges from "../badges/checkAndAwardBadges.js";
@@ -167,6 +170,9 @@ declare const fullApi: ApiFromModules<{
   ResendOTP: typeof ResendOTP;
   TelegramOTP: typeof TelegramOTP;
   WhatsAppOTP: typeof WhatsAppOTP;
+  "aggregates/recalcDay": typeof aggregates_recalcDay;
+  "aggregates/resolveUserTimezone": typeof aggregates_resolveUserTimezone;
+  "aggregates/scheduleDayRecalc": typeof aggregates_scheduleDayRecalc;
   ai: typeof ai;
   auth: typeof auth;
   "badges/checkAndAwardBadges": typeof badges_checkAndAwardBadges;
