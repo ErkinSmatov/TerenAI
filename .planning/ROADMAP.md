@@ -651,7 +651,7 @@ Plans:
 **Goal:** Приложение и сервер хранят данные, без которых аналитика врача некорректна: историю веса, время измерения давления и журнал доступа наблюдателей.
 **Requirements**: DDATA-01, DDATA-02, DDATA-03, DDATA-04
 **Depends on:** Phase 78
-**Plans:** 3/11 plans executed
+**Plans:** 4/11 plans executed
 
 Plans:
 **Wave 1**
@@ -662,7 +662,7 @@ Plans:
 **Wave 2** *(blocked on Wave 1 completion)*
 
 - [x] 79-03-PLAN.md — движок агрегатов: resolveUserTimezone, scheduleDayRecalc, recalcDay, syncTimezone
-- [ ] 79-04-PLAN.md — журнал доступа logAccess, вызов из экранов наблюдателя, очистка в deleteUser
+- [x] 79-04-PLAN.md — журнал доступа logAccess, вызов из экранов наблюдателя, очистка в deleteUser
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
