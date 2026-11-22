@@ -1,6 +1,12 @@
 import { Migrations } from "@convex-dev/migrations";
 import { components } from "./_generated/api.js";
 import { DataModel } from "./_generated/dataModel.js";
+import { getMealTime } from "../lib/meals/getMealTime";
+import { getBloodPressureTime } from "../lib/health/getBloodPressureTime";
+import {
+  scheduleDayRecalc,
+  scheduleRecalcForTimes,
+} from "./aggregates/scheduleDayRecalc";
 
 export const migrations = new Migrations<DataModel>(components.migrations);
 export const run = migrations.runner();
@@ -32,6 +38,78 @@ export const backfillObserverLinkStatus = migrations.define({
   },
 });
 
+// Фаза 79, D-05: старые показания давления получают recordedAt = _creationTime.
+// Идемпотентна — строки с заполненным recordedAt пропускаются.
+export const backfillBloodPressureRecordedAt = migrations.define({
+  table: "bloodPressureReadings",
+  migrateOne: (_ctx, r) => {
+    if (r.recordedAt === undefined) return { recordedAt: r._creationTime };
+  },
+});
+
+// Фаза 79, D-02: у каждого профиля с весом появляется стартовая запись истории.
+// Идемпотентна — профили, у которых уже есть записи веса, пропускаются.
+// Пересчёт не ставится: его делает backfillAggregatesFromWeights.
+export const backfillWeightEntries = migrations.define({
+  table: "profiles",
+  migrateOne: async (ctx, profile) => {
+    if (!profile.data) return;
+    const existing = await ctx.db
+      .query("weightEntries")
+      .withIndex("byUserIdAndRecordedAt", (q) => q.eq("userId", profile.userId))
+      .first();
+    if (existing) return;
+    await ctx.db.insert("weightEntries", {
+      userId: profile.userId,
+      weight: profile.data.weight,
+      recordedAt: profile.weightUpdatedAt ?? profile._creationTime,
+    });
+  },
+});
+
+// Фаза 79, D-10: построение дневных агрегатов по всей истории. Запускать строго
+// после бэкфилла давления и веса (Pitfall 2). Дедуп очереди защищает от
+// дублей; batchSize 100 держит число задач на батч в лимите 1000.
+export const backfillAggregatesFromMeals = migrations.define({
+  table: "meals",
+  batchSize: 100,
+  migrateOne: async (ctx, meal) => {
+    await scheduleRecalcForTimes(ctx, meal.userId, [getMealTime(meal)]);
+  },
+});
+
+export const backfillAggregatesFromGlucose = migrations.define({
+  table: "glucoseReadings",
+  batchSize: 100,
+  migrateOne: async (ctx, r) => {
+    await scheduleRecalcForTimes(ctx, r.userId, [r.recordedAt]);
+  },
+});
+
+export const backfillAggregatesFromBloodPressure = migrations.define({
+  table: "bloodPressureReadings",
+  batchSize: 100,
+  migrateOne: async (ctx, r) => {
+    await scheduleRecalcForTimes(ctx, r.userId, [getBloodPressureTime(r)]);
+  },
+});
+
+export const backfillAggregatesFromMovement = migrations.define({
+  table: "movementData",
+  batchSize: 100,
+  migrateOne: async (ctx, d) => {
+    await scheduleDayRecalc(ctx, d.userId, d.date);
+  },
+});
+
+export const backfillAggregatesFromWeights = migrations.define({
+  table: "weightEntries",
+  batchSize: 100,
+  migrateOne: async (ctx, e) => {
+    await scheduleRecalcForTimes(ctx, e.userId, [e.recordedAt]);
+  },
+});
+
 // npx convex run migrations:run '{"fn": "migrations:{MIGRATION_NAME}"}'
 // npx convex run --component migrations lib:getStatus --watch
 //
@@ -47,3 +125,14 @@ export const backfillObserverLinkStatus = migrations.define({
 // 3. npx convex run --component migrations lib:getStatus
 // Для prod — те же команды с флагом --prod. После завершения на всех
 // деплойментах — план 11 (обязательный status).
+//
+// Фаза 79 (порядок обязателен, Pitfall 2: агрегаты строго после давления и веса):
+// 1. backfillBloodPressureRecordedAt: dryRun, затем запуск, затем
+//    npx convex run bloodPressure/countWithoutRecordedAt '{}' (далее с
+//    {"cursor": "<continueCursor>"}) до isDone; missing суммарно должно быть 0.
+// 2. backfillWeightEntries (dryRun, затем запуск).
+// 3. backfillAggregatesFromMeals, ...FromGlucose, ...FromBloodPressure,
+//    ...FromMovement, ...FromWeights (каждая: dryRun, затем запуск).
+// После каждой — npx convex run --component migrations lib:getStatus.
+// Формат: npx convex run migrations:run '{"fn": "migrations:<имя>", "dryRun": true}'
+// Для prod — те же команды с флагом --prod, в том же порядке.
