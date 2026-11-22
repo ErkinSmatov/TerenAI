@@ -32,7 +32,11 @@
     "script:verifyLinkStatus": "ts-node -r tsconfig-paths/register scripts/verifyLinkStatus.ts",
     "script:verifyHealthBlocks": "ts-node -r tsconfig-paths/register scripts/verifyHealthBlocks.ts",
     "script:verifyHealthRanges": "ts-node -r tsconfig-paths/register scripts/verifyHealthRanges.ts",
-    "script:verifyHealthSync": "TZ=Europe/Berlin ts-node -r tsconfig-paths/register scripts/verifyHealthSync.ts"
+    "script:verifyHealthSync": "TZ=Europe/Berlin ts-node -r tsconfig-paths/register scripts/verifyHealthSync.ts",
+    "script:verifyRecordedAt": "TZ=Europe/Berlin ts-node -r tsconfig-paths/register scripts/verifyRecordedAt.ts",
+    "script:verifyWeightEntries": "ts-node -r tsconfig-paths/register scripts/verifyWeightEntries.ts",
+    "script:verifyAccessThrottle": "ts-node -r tsconfig-paths/register scripts/verifyAccessThrottle.ts",
+    "script:verifyDailyAggregates": "TZ=Europe/Berlin ts-node -r tsconfig-paths/register scripts/verifyDailyAggregates.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^2.0.23",
