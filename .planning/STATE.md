@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: milestone
-status: verifying
-stopped_at: Completed 79-05-PLAN.md
-last_updated: "2026-11-22T12:10:00.946Z"
+status: ready_to_plan
+stopped_at: Phase 79 complete (11/11) — ready to discuss Phase 999.1
+last_updated: 2026-11-22T12:13:34.171Z
 progress:
   total_phases: 26
   completed_phases: 12
@@ -20,13 +20,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-05)
 
 **Core value:** Пользователь фотографирует еду и через несколько секунд видит достоверные калории и БЖУ — без ручного ввода и поиска по базе.
-**Current focus:** Phase 79 — doctor-data
+**Current focus:** Phase 999.1 — follow up — phase 1 task 2/3 отложены (backlog) — ✓ closed 2026 08 21
 
 ## Current Position
 
-Phase: 79 (doctor-data) — EXECUTING
-Plan: 11 of 11 (11 выполнено)
-Status: Phase complete — ready for verification
+Phase: 999.1
+Plan: Not started
+Status: Ready to plan
 
 Next step: /gsd:execute-phase 79 (волна 5: 79-09, 79-10)
 
@@ -36,7 +36,7 @@ Progress: [██████████] 96%
 
 **Velocity:**
 
-- Total plans completed: 64
+- Total plans completed: 75
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -52,6 +52,7 @@ Progress: [██████████] 96%
 | 71 | 8 | - | - |
 | 07.1 | 14 | - | - |
 | 78 | 11 | - | - |
+| 79 | 11 | - | - |
 
 **Recent Trend:**
 
