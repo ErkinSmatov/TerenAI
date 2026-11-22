@@ -140,6 +140,7 @@ import type * as testing_getOrCreateReviewerPhoneUser from "../testing/getOrCrea
 import type * as testing_getOrCreateTestUser from "../testing/getOrCreateTestUser.js";
 import type * as users_deleteUser from "../users/deleteUser.js";
 import type * as users_getNameStatus from "../users/getNameStatus.js";
+import type * as users_purgeUserRows from "../users/purgeUserRows.js";
 import type * as users_updateUserName from "../users/updateUserName.js";
 import type * as utils_backfillFoodEmbeddings from "../utils/backfillFoodEmbeddings.js";
 import type * as utils_countFoodEmbeddings from "../utils/countFoodEmbeddings.js";
@@ -301,6 +302,7 @@ declare const fullApi: ApiFromModules<{
   "testing/getOrCreateTestUser": typeof testing_getOrCreateTestUser;
   "users/deleteUser": typeof users_deleteUser;
   "users/getNameStatus": typeof users_getNameStatus;
+  "users/purgeUserRows": typeof users_purgeUserRows;
   "users/updateUserName": typeof users_updateUserName;
   "utils/backfillFoodEmbeddings": typeof utils_backfillFoodEmbeddings;
   "utils/countFoodEmbeddings": typeof utils_countFoodEmbeddings;

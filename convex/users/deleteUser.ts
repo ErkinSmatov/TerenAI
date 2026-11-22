@@ -1,5 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation } from "../_generated/server";
+import { internal } from "../_generated/api";
+import { PURGE_BATCH, purgeBatch, type PurgeTarget } from "./purgeUserRows";
 import type { Id } from "../_generated/dataModel";
 import logError from "@/lib/utils/logError";
 
@@ -133,6 +135,29 @@ const deleteUser = mutation({
       .collect();
     for (const doctor of doctorRows) {
       await ctx.db.delete(doctor._id);
+    }
+
+    // D-09: журнал доступа удаляется вместе с аккаунтом и пациента, и
+    // наблюдателя; отложенные recalcDay для удалённого пользователя сами
+    // подчищают свои строки (план 03). accessLogs чистятся по индексам
+    // byObserverId и byPatientIdAndAccessedAt, плюс weightEntries,
+    // dailyAggregates, aggregateRecalcQueue. Остаток сверх лимита транзакции
+    // (Pitfall 6) дочищает purgeUserRows.
+    const purgeTargets: PurgeTarget[] = [
+      "accessLogsAsObserver",
+      "accessLogsAsPatient",
+      "weightEntries",
+      "dailyAggregates",
+      "aggregateRecalcQueue",
+    ];
+    for (const target of purgeTargets) {
+      const deleted = await purgeBatch(ctx, userId, target);
+      if (deleted === PURGE_BATCH) {
+        await ctx.scheduler.runAfter(0, internal.users.purgeUserRows.default, {
+          userId,
+          target,
+        });
+      }
     }
 
     await ctx.db.delete(userId);
