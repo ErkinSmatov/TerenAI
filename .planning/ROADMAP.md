@@ -651,7 +651,7 @@ Plans:
 **Goal:** Приложение и сервер хранят данные, без которых аналитика врача некорректна: историю веса, время измерения давления и журнал доступа наблюдателей.
 **Requirements**: DDATA-01, DDATA-02, DDATA-03, DDATA-04
 **Depends on:** Phase 78
-**Plans:** 6/11 plans executed
+**Plans:** 7/11 plans executed
 
 Plans:
 **Wave 1**
@@ -668,7 +668,7 @@ Plans:
 
 - [x] 79-05-PLAN.md — история веса на сервере, getHistory, график веса
 - [x] 79-06-PLAN.md — давление: recordedAt в createReading/deleteReading, выбор времени в форме
-- [ ] 79-07-PLAN.md — пересчёт агрегата из писателей еды, глюкозы, шагов
+- [x] 79-07-PLAN.md — пересчёт агрегата из писателей еды, глюкозы, шагов
 
 **Wave 4** *(blocked on Wave 3 completion)*
 

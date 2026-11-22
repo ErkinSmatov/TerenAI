@@ -4,12 +4,12 @@ milestone: v1.3
 milestone_name: milestone
 status: executing
 stopped_at: Completed 79-05-PLAN.md
-last_updated: "2026-11-22T11:48:29.410Z"
+last_updated: "2026-11-22T11:49:50.813Z"
 progress:
   total_phases: 26
   completed_phases: 11
   total_plans: 123
-  completed_plans: 113
+  completed_plans: 114
   percent: 42
 ---
 
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-08-05)
 ## Current Position
 
 Phase: 79 (doctor-data) — EXECUTING
-Plan: 3 of 11
+Plan: 4 of 11
 Status: Ready to execute
 
 Next step: /gsd:discuss-phase 73
 
-Progress: [█████████░] 92%
+Progress: [█████████░] 93%
 
 ## Performance Metrics
 
@@ -96,6 +96,7 @@ Recent decisions affecting current work:
 - [Phase 74]: 74-06: последний вход = pushTokens.updatedAt; одно push на устройство за тик
 - [Phase ?]: 79-05: время записи веса серверное Date.now()
 - [Phase 79]: createReading пишет явные поля вместо ...args; старые клиенты получают серверное now
+- [Phase 79]: 79-07: пересчёт дня ставится в мутации-писателе; импорт глюкозы — один вызов на пачку
 
 ### Roadmap Evolution
 
@@ -159,6 +160,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-22T11:48:29.399Z
+Last session: 2026-11-22T11:49:50.801Z
 Stopped at: Completed 79-05-PLAN.md
 Resume file: None
