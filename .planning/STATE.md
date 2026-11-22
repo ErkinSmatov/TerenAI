@@ -4,7 +4,7 @@ milestone: v1.3
 milestone_name: milestone
 status: executing
 stopped_at: Phase 79 context gathered
-last_updated: "2026-11-22T11:32:48.983Z"
+last_updated: "2026-11-22T11:36:09.205Z"
 progress:
   total_phases: 26
   completed_phases: 11
@@ -20,13 +20,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-05)
 
 **Core value:** Пользователь фотографирует еду и через несколько секунд видит достоверные калории и БЖУ — без ручного ввода и поиска по базе.
-**Current focus:** Phase 999.1 — follow up — phase 1 task 2/3 отложены (backlog) — ✓ closed 2026 08 21
+**Current focus:** Phase 79 — doctor-data
 
 ## Current Position
 
-Phase: 999.1
-Plan: Not started
-Status: Ready to execute
+Phase: 79 (doctor-data) — EXECUTING
+Plan: 1 of 11
+Status: Executing Phase 79
 
 Next step: /gsd:discuss-phase 73
 

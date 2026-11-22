@@ -651,13 +651,13 @@ Plans:
 **Goal:** Приложение и сервер хранят данные, без которых аналитика врача некорректна: историю веса, время измерения давления и журнал доступа наблюдателей.
 **Requirements**: DDATA-01, DDATA-02, DDATA-03, DDATA-04
 **Depends on:** Phase 78
-**Plans:** 11 plans
+**Plans:** 2/11 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 79-01-PLAN.md — чистые модули и verify-скрипты (recordedAt, вес, дроссель журнала, агрегат дня)
-- [ ] 79-02-PLAN.md — схема шага 1: weightEntries, accessLogs, dailyAggregates, очередь, recordedAt optional, пояс в профиле
+- [x] 79-01-PLAN.md — чистые модули и verify-скрипты (recordedAt, вес, дроссель журнала, агрегат дня)
+- [x] 79-02-PLAN.md — схема шага 1: weightEntries, accessLogs, dailyAggregates, очередь, recordedAt optional, пояс в профиле
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
