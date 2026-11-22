@@ -28,8 +28,10 @@ type RedeemResult =
 
 // Старые клиенты (1.2.1(24)) ждут контракт до фазы 78: возвращается Id связи,
 // ошибки бросаются как Error. Новый клиент передаёт supportsPending: true и
-// получает RedeemResult. Бросок в legacy-ветке откатывает записи rate-limiter —
-// для старых клиентов это приемлемо, подбор всё равно режет observerCodeGlobal.
+// получает RedeemResult. До списания лимитов (проверка формата) legacy-ветка
+// бросает Error. ПОСЛЕ списания бросать нельзя: исключение откатывает записи
+// rate-limiter, и подбор кода без supportsPending ничего бы не стоил (T-78-19).
+// Там legacy-клиент получает null без исключения (его UI покажет «успех»).
 const LEGACY_MESSAGES: Record<RedeemErrorCode, string> = {
   [REDEEM_ERRORS.notFound]: "Code not found",
   [REDEEM_ERRORS.self]: "Cannot observe yourself",
@@ -38,6 +40,15 @@ const LEGACY_MESSAGES: Record<RedeemErrorCode, string> = {
 
 function failure(error: RedeemErrorCode, supportsPending: boolean): RedeemResult {
   if (!supportsPending) throw new Error(LEGACY_MESSAGES[error]);
+  return { ok: false, error };
+}
+
+// Ошибка после списания лимитов: не бросаем, чтобы счётчики лимитеров остались.
+function failureCharged(
+  error: RedeemErrorCode,
+  supportsPending: boolean
+): RedeemResult {
+  if (!supportsPending) return null as unknown as RedeemResult;
   return { ok: false, error };
 }
 
@@ -126,13 +137,13 @@ const redeemCode = mutation({
       // После списания лимитов не бросать: исключение откатывает записи
       // rate-limiter вместе с мутацией, и перебор кода перестаёт ограничиваться.
       if (!patientProfile) {
-        return failure(REDEEM_ERRORS.notFound, supportsPending);
+        return failureCharged(REDEEM_ERRORS.notFound, supportsPending);
       }
 
       const patientId = patientProfile.userId;
       // См. комментарий выше: возвращаем результат, а не бросаем.
       if (patientId === observerId) {
-        return failure(REDEEM_ERRORS.self, supportsPending);
+        return failureCharged(REDEEM_ERRORS.self, supportsPending);
       }
 
       const now = Date.now();
@@ -158,15 +169,15 @@ const redeemCode = mutation({
 
       // D-10: текст нейтральный, слово declined в ответе не используется.
       if (result.kind === "cooldown") {
-        return failure(REDEEM_ERRORS.notAccepted, supportsPending);
+        return failureCharged(REDEEM_ERRORS.notAccepted, supportsPending);
       }
       if (result.kind === "forbidden") {
-        return failure(REDEEM_ERRORS.notFound, supportsPending);
+        return failureCharged(REDEEM_ERRORS.notFound, supportsPending);
       }
       // Идемпотентно (pending или active): повторный push только по WR-07 ниже.
       if (result.kind === "noop") {
         if (!effective || current === null) {
-          return failure(REDEEM_ERRORS.notFound, supportsPending);
+          return failureCharged(REDEEM_ERRORS.notFound, supportsPending);
         }
         // WR-07: если push не ушёл (тихие часы, lastNotifiedAt не выставлен),
         // повторный ввод кода даёт ещё одну попытку отправки.
@@ -188,7 +199,7 @@ const redeemCode = mutation({
           !isPendingExpired(link.requestedAt ?? link._creationTime, now)
       ).length;
       if (pendingCount >= MAX_PENDING_PER_PATIENT) {
-        return failure(REDEEM_ERRORS.notAccepted, supportsPending);
+        return failureCharged(REDEEM_ERRORS.notAccepted, supportsPending);
       }
 
       let linkId: Id<"observerLinks">;

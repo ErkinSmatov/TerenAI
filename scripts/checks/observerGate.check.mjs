@@ -64,4 +64,9 @@ assert.ok(
   "getObservedPatients: pending должен отдаваться только клиентам с supportsPending (старое приложение 1.2.1(24) падает на заглушке)"
 );
 
+assert.ok(
+  !/[^\w]failure\(/.test(redeem.slice(limitIdx, catchIdx)),
+  "redeemCode: после списания лимитов используйте failureCharged(), а не failure() — она бросает Error в legacy-ветке и откатывает лимитеры (T-78-19)"
+);
+
 console.log("observerGate.check: OK");
