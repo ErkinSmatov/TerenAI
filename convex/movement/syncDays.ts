@@ -2,6 +2,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation } from "../_generated/server";
 import { v } from "convex/values";
 import logError from "@/lib/utils/logError";
+import { scheduleDayRecalc } from "../aggregates/scheduleDayRecalc";
 
 const syncDays = mutation({
   args: {
@@ -36,6 +37,9 @@ const syncDays = mutation({
         } else {
           await ctx.db.insert("movementData", { userId, ...day });
         }
+        // day.date — локальный ключ пациента. Дней в одном вызове держать
+        // < 900 из-за лимита запланированных задач на мутацию.
+        await scheduleDayRecalc(ctx, userId, day.date);
       }
     } catch (error) {
       logError("syncDays error", error);

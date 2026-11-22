@@ -1,5 +1,6 @@
 import type { MutationCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
+import { scheduleRecalcForTimes } from "../aggregates/scheduleDayRecalc";
 import { isGlucoseValueValid } from "@/lib/health/healthRanges";
 
 export const MAX_IMPORT_BATCH = 500;
@@ -24,6 +25,7 @@ export async function insertImportedGlucoseReadings(
   const seen = new Set<string>();
   const maxRecordedAt = Date.now() + MAX_FUTURE_MS;
   let importedCount = 0;
+  const insertedTimes: number[] = [];
 
   for (const reading of readings) {
     const { value, unit, recordedAt, externalId } = reading;
@@ -59,6 +61,12 @@ export async function insertImportedGlucoseReadings(
       healthKitUuid: externalId,
     });
     importedCount++;
+    insertedTimes.push(recordedAt);
+  }
+
+  // Один вызов на пачку (<= MAX_IMPORT_BATCH); дни дедуплицирует helper.
+  if (insertedTimes.length > 0) {
+    await scheduleRecalcForTimes(ctx, userId, insertedTimes);
   }
 
   return importedCount;

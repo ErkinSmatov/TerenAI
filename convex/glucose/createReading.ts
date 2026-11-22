@@ -3,6 +3,7 @@ import { mutation } from "../_generated/server";
 import { Id } from "../_generated/dataModel";
 import { v } from "convex/values";
 import logError from "@/lib/utils/logError";
+import { scheduleRecalcForTimes } from "../aggregates/scheduleDayRecalc";
 import { isGlucoseValueValid } from "@/lib/health/healthRanges";
 
 const createReading = mutation({
@@ -26,12 +27,15 @@ const createReading = mutation({
         throw new Error("Invalid glucose value");
       }
 
-      return await ctx.db.insert("glucoseReadings", {
+      const recordedAt = Date.now();
+      const id = await ctx.db.insert("glucoseReadings", {
         userId,
         ...args,
-        recordedAt: Date.now(),
+        recordedAt,
         source: "manual",
       });
+      await scheduleRecalcForTimes(ctx, userId, [recordedAt]);
+      return id;
     } catch (error) {
       logError("glucose createReading error", error);
       throw error;
