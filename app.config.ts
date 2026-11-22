@@ -24,7 +24,7 @@ const getAppName = () => {
 
 const config: ExpoConfig = {
   name: getAppName(),
-  slug: "terenai",
+  slug: "Calyo",
   version: "1.3.0",
   orientation: "portrait",
   icon: "./assets/images/icon.png",
