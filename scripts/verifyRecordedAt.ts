@@ -3,6 +3,7 @@ import {
   MIN_RECORDED_AT_MS,
   resolveRecordedAt,
 } from "@/convex/utils/resolveRecordedAt";
+import { localDateKey } from "@/lib/aggregates/dayKey";
 import { getBloodPressureTime } from "@/lib/health/getBloodPressureTime";
 import {
   MEASUREMENT_DAY_OPTIONS,
@@ -36,7 +37,7 @@ assert.strictEqual(
 );
 
 // buildRecordedAt / isFutureMeasurement
-assert.ok(MEASUREMENT_DAY_OPTIONS > 0);
+assert.strictEqual(MEASUREMENT_DAY_OPTIONS, 30);
 const fixedNow = new Date(2026, 10, 22, 12, 0, 0, 0).getTime();
 const later = { dayOffset: 0, hour: 23, minute: 59 };
 assert.strictEqual(buildRecordedAt(later, fixedNow), fixedNow);
@@ -53,5 +54,16 @@ const yesterdayLate = new Date(
 assert.strictEqual(yesterdayLate.getDate(), 21);
 assert.strictEqual(yesterdayLate.getHours(), 23);
 assert.strictEqual(yesterdayLate.getMinutes(), 30);
+
+// Показание задним числом (вчера 23:30) попадает в вчерашний локальный день
+const offset = new Date(fixedNow).getTimezoneOffset();
+const yesterdayKey = localDateKey(fixedNow - 24 * 60 * 60 * 1000, offset);
+assert.strictEqual(
+  localDateKey(
+    buildRecordedAt({ dayOffset: 1, hour: 23, minute: 30 }, fixedNow),
+    offset
+  ),
+  yesterdayKey
+);
 
 console.log("verifyRecordedAt: OK");

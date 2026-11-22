@@ -153,7 +153,7 @@ const hasUndefined = (o: object): boolean =>
   Object.values(o).some(
     (value) =>
       value === undefined ||
-      (typeof value === "object" && value !== null && hasUndefined(value))
+      (typeof value === "object" && value !== null && hasUndefined(value as object))
   );
 assert.strictEqual(hasUndefined(mealsAgg), false);
 assert.strictEqual(hasUndefined(bpAgg), false);
