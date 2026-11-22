@@ -654,16 +654,33 @@ Plans:
 **Plans:** 11 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 79-01-PLAN.md — чистые модули и verify-скрипты (recordedAt, вес, дроссель журнала, агрегат дня)
 - [ ] 79-02-PLAN.md — схема шага 1: weightEntries, accessLogs, dailyAggregates, очередь, recordedAt optional, пояс в профиле
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 79-03-PLAN.md — движок агрегатов: resolveUserTimezone, scheduleDayRecalc, recalcDay, syncTimezone
 - [ ] 79-04-PLAN.md — журнал доступа logAccess, вызов из экранов наблюдателя, очистка в deleteUser
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 79-05-PLAN.md — история веса на сервере, getHistory, график веса
 - [ ] 79-06-PLAN.md — давление: recordedAt в createReading/deleteReading, выбор времени в форме
 - [ ] 79-07-PLAN.md — пересчёт агрегата из писателей еды, глюкозы, шагов
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 79-08-PLAN.md — миграции бэкфилла, doctorData.check, прогон на dev, решение по prod
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
 - [ ] 79-09-PLAN.md — деплой B: чтения давления по recordedAt (сервер и клиент)
 - [ ] 79-10-PLAN.md — getPatientHistory на dailyAggregates
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
 - [ ] 79-11-PLAN.md — шаг 2: recordedAt обязателен, сквозной сценарий
 
 **Success Criteria** (what must be TRUE):
