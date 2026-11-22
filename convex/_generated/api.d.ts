@@ -115,8 +115,11 @@ import type * as profiles_updateProfile from "../profiles/updateProfile.js";
 import type * as rateLimit from "../rateLimit.js";
 import type * as reports_getMonthlyReport from "../reports/getMonthlyReport.js";
 import type * as storage_generateUploadUrl from "../storage/generateUploadUrl.js";
+import type * as tables_accessLogs from "../tables/accessLogs.js";
+import type * as tables_aggregateRecalcQueue from "../tables/aggregateRecalcQueue.js";
 import type * as tables_badges from "../tables/badges.js";
 import type * as tables_bloodPressureReadings from "../tables/bloodPressureReadings.js";
+import type * as tables_dailyAggregates from "../tables/dailyAggregates.js";
 import type * as tables_doctors from "../tables/doctors.js";
 import type * as tables_favoriteMeals from "../tables/favoriteMeals.js";
 import type * as tables_foods from "../tables/foods.js";
@@ -127,6 +130,7 @@ import type * as tables_movementData from "../tables/movementData.js";
 import type * as tables_observerLinks from "../tables/observerLinks.js";
 import type * as tables_profiles from "../tables/profiles.js";
 import type * as tables_pushTokens from "../tables/pushTokens.js";
+import type * as tables_weightEntries from "../tables/weightEntries.js";
 import type * as testing_getOrCreateReviewerPhoneUser from "../testing/getOrCreateReviewerPhoneUser.js";
 import type * as testing_getOrCreateTestUser from "../testing/getOrCreateTestUser.js";
 import type * as users_deleteUser from "../users/deleteUser.js";
@@ -142,6 +146,7 @@ import type * as utils_observerAuth from "../utils/observerAuth.js";
 import type * as utils_otp from "../utils/otp.js";
 import type * as utils_otpErrors from "../utils/otpErrors.js";
 import type * as utils_resolveEatenAt from "../utils/resolveEatenAt.js";
+import type * as utils_resolveRecordedAt from "../utils/resolveRecordedAt.js";
 import type * as utils_streakDays from "../utils/streakDays.js";
 
 import type {
@@ -266,8 +271,11 @@ declare const fullApi: ApiFromModules<{
   rateLimit: typeof rateLimit;
   "reports/getMonthlyReport": typeof reports_getMonthlyReport;
   "storage/generateUploadUrl": typeof storage_generateUploadUrl;
+  "tables/accessLogs": typeof tables_accessLogs;
+  "tables/aggregateRecalcQueue": typeof tables_aggregateRecalcQueue;
   "tables/badges": typeof tables_badges;
   "tables/bloodPressureReadings": typeof tables_bloodPressureReadings;
+  "tables/dailyAggregates": typeof tables_dailyAggregates;
   "tables/doctors": typeof tables_doctors;
   "tables/favoriteMeals": typeof tables_favoriteMeals;
   "tables/foods": typeof tables_foods;
@@ -278,6 +286,7 @@ declare const fullApi: ApiFromModules<{
   "tables/observerLinks": typeof tables_observerLinks;
   "tables/profiles": typeof tables_profiles;
   "tables/pushTokens": typeof tables_pushTokens;
+  "tables/weightEntries": typeof tables_weightEntries;
   "testing/getOrCreateReviewerPhoneUser": typeof testing_getOrCreateReviewerPhoneUser;
   "testing/getOrCreateTestUser": typeof testing_getOrCreateTestUser;
   "users/deleteUser": typeof users_deleteUser;
@@ -293,6 +302,7 @@ declare const fullApi: ApiFromModules<{
   "utils/otp": typeof utils_otp;
   "utils/otpErrors": typeof utils_otpErrors;
   "utils/resolveEatenAt": typeof utils_resolveEatenAt;
+  "utils/resolveRecordedAt": typeof utils_resolveRecordedAt;
   "utils/streakDays": typeof utils_streakDays;
 }>;
 declare const fullApiWithMounts: typeof fullApi;
