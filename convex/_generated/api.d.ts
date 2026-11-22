@@ -20,6 +20,7 @@ import type * as badges_checkAndAwardBadges from "../badges/checkAndAwardBadges.
 import type * as badges_getUnseenBadge from "../badges/getUnseenBadge.js";
 import type * as badges_listBadges from "../badges/listBadges.js";
 import type * as badges_markBadgeSeen from "../badges/markBadgeSeen.js";
+import type * as bloodPressure_countWithoutRecordedAt from "../bloodPressure/countWithoutRecordedAt.js";
 import type * as bloodPressure_createReading from "../bloodPressure/createReading.js";
 import type * as bloodPressure_deleteReading from "../bloodPressure/deleteReading.js";
 import type * as bloodPressure_getAllReadings from "../bloodPressure/getAllReadings.js";
@@ -184,6 +185,7 @@ declare const fullApi: ApiFromModules<{
   "badges/getUnseenBadge": typeof badges_getUnseenBadge;
   "badges/listBadges": typeof badges_listBadges;
   "badges/markBadgeSeen": typeof badges_markBadgeSeen;
+  "bloodPressure/countWithoutRecordedAt": typeof bloodPressure_countWithoutRecordedAt;
   "bloodPressure/createReading": typeof bloodPressure_createReading;
   "bloodPressure/deleteReading": typeof bloodPressure_deleteReading;
   "bloodPressure/getAllReadings": typeof bloodPressure_getAllReadings;

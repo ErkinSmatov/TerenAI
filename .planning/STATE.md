@@ -25,10 +25,10 @@ See: .planning/PROJECT.md (updated 2026-08-05)
 ## Current Position
 
 Phase: 79 (doctor-data) — EXECUTING
-Plan: 5 of 11
+Plan: 9 of 11 (8 выполнено)
 Status: Ready to execute
 
-Next step: /gsd:discuss-phase 73
+Next step: /gsd:execute-phase 79 (волна 5: 79-09, 79-10)
 
 Progress: [█████████░] 93%
 
