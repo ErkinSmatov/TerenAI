@@ -4,12 +4,12 @@ milestone: v1.3
 milestone_name: milestone
 status: executing
 stopped_at: Completed 79-05-PLAN.md
-last_updated: "2026-11-22T11:47:01.299Z"
+last_updated: "2026-11-22T11:48:29.410Z"
 progress:
   total_phases: 26
   completed_phases: 11
   total_plans: 123
-  completed_plans: 112
+  completed_plans: 113
   percent: 42
 ---
 
@@ -30,7 +30,7 @@ Status: Ready to execute
 
 Next step: /gsd:discuss-phase 73
 
-Progress: [█████████░] 91%
+Progress: [█████████░] 92%
 
 ## Performance Metrics
 
@@ -95,6 +95,7 @@ Recent decisions affecting current work:
 - [Phase 69]: BadgeCelebrationModal использует @rn-primitives/portal напрямую (Portal/PortalHost без Root-обёртки) вместо AlertDialogPrimitive — у модалки нет триггер-элемента, видимость целиком выводится из реактивного getUnseenBadge
 - [Phase 74]: 74-06: последний вход = pushTokens.updatedAt; одно push на устройство за тик
 - [Phase ?]: 79-05: время записи веса серверное Date.now()
+- [Phase 79]: createReading пишет явные поля вместо ...args; старые клиенты получают серверное now
 
 ### Roadmap Evolution
 
@@ -158,6 +159,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-22T11:47:01.288Z
+Last session: 2026-11-22T11:48:29.399Z
 Stopped at: Completed 79-05-PLAN.md
 Resume file: None
