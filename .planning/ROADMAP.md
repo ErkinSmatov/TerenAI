@@ -651,7 +651,20 @@ Plans:
 **Goal:** Приложение и сервер хранят данные, без которых аналитика врача некорректна: историю веса, время измерения давления и журнал доступа наблюдателей.
 **Requirements**: DDATA-01, DDATA-02, DDATA-03, DDATA-04
 **Depends on:** Phase 78
-**Plans:** 0/TBD
+**Plans:** 11 plans
+
+Plans:
+- [ ] 79-01-PLAN.md — чистые модули и verify-скрипты (recordedAt, вес, дроссель журнала, агрегат дня)
+- [ ] 79-02-PLAN.md — схема шага 1: weightEntries, accessLogs, dailyAggregates, очередь, recordedAt optional, пояс в профиле
+- [ ] 79-03-PLAN.md — движок агрегатов: resolveUserTimezone, scheduleDayRecalc, recalcDay, syncTimezone
+- [ ] 79-04-PLAN.md — журнал доступа logAccess, вызов из экранов наблюдателя, очистка в deleteUser
+- [ ] 79-05-PLAN.md — история веса на сервере, getHistory, график веса
+- [ ] 79-06-PLAN.md — давление: recordedAt в createReading/deleteReading, выбор времени в форме
+- [ ] 79-07-PLAN.md — пересчёт агрегата из писателей еды, глюкозы, шагов
+- [ ] 79-08-PLAN.md — миграции бэкфилла, doctorData.check, прогон на dev, решение по prod
+- [ ] 79-09-PLAN.md — деплой B: чтения давления по recordedAt (сервер и клиент)
+- [ ] 79-10-PLAN.md — getPatientHistory на dailyAggregates
+- [ ] 79-11-PLAN.md — шаг 2: recordedAt обязателен, сквозной сценарий
 
 **Success Criteria** (what must be TRUE):
 
