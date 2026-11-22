@@ -651,7 +651,7 @@ Plans:
 **Goal:** Приложение и сервер хранят данные, без которых аналитика врача некорректна: историю веса, время измерения давления и журнал доступа наблюдателей.
 **Requirements**: DDATA-01, DDATA-02, DDATA-03, DDATA-04
 **Depends on:** Phase 78
-**Plans:** 8/11 plans executed
+**Plans:** 9/11 plans executed
 
 Plans:
 **Wave 1**
@@ -676,7 +676,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 79-09-PLAN.md — деплой B: чтения давления по recordedAt (сервер и клиент)
+- [x] 79-09-PLAN.md — деплой B: чтения давления по recordedAt (сервер и клиент)
 - [ ] 79-10-PLAN.md — getPatientHistory на dailyAggregates
 
 **Wave 6** *(blocked on Wave 5 completion)*
