@@ -49,6 +49,10 @@ export const profilesFields = {
       dayStartUtcMs: v.number(),
     })
   ),
+  // Фаза 79 (решение A1 из 79-RESEARCH, Claude's Discretion): пояс пациента
+  // для границ дня агрегатов, смысл как у Date.getTimezoneOffset(). Пишется
+  // мутацией profiles.syncTimezone; undefined → fallback на pushTokens, затем 0.
+  timezoneOffsetMinutes: v.optional(v.number()),
   data: v.optional(
     v.object({
       measurementSystem: v.union(v.literal("metric"), v.literal("imperial")),
