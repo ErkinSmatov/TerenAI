@@ -20,6 +20,11 @@ import Text from "@/components/ui/Text";
 import { getBloodPressureError } from "@/lib/health/healthRanges";
 import getColor from "@/lib/ui/getColor";
 import { useThemeContext } from "@/context/ThemeContext";
+import MeasurementTimePicker from "@/components/health/MeasurementTimePicker";
+import {
+  buildRecordedAt,
+  type MeasurementTimeChoice,
+} from "@/lib/health/measurementTime";
 
 export default function BloodPressureScreen() {
   const insets = useSafeArea();
@@ -30,6 +35,9 @@ export default function BloodPressureScreen() {
   const [systolic, setSystolic] = useState("");
   const [diastolic, setDiastolic] = useState("");
   const [pulse, setPulse] = useState("");
+  const [timeChoice, setTimeChoice] = useState<MeasurementTimeChoice | null>(
+    null
+  );
 
   const systolicValue = Number(systolic);
   const diastolicValue = Number(diastolic);
@@ -47,10 +55,15 @@ export default function BloodPressureScreen() {
   const handleSave = () => {
     if (!isValid) return;
 
+    const now = Date.now();
+    const recordedAt =
+      timeChoice === null ? now : buildRecordedAt(timeChoice, now);
+
     void createReading({
       systolic: systolicValue,
       diastolic: diastolicValue,
       pulse: pulseValue,
+      recordedAt,
     });
     router.back();
   };
@@ -101,6 +114,7 @@ export default function BloodPressureScreen() {
             keyboardType="number-pad"
             suffix="уд/мин"
           />
+          <MeasurementTimePicker value={timeChoice} onChange={setTimeChoice} />
           {bpError !== null && (
             <Text
               size="12"
