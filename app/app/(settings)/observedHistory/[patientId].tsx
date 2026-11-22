@@ -15,6 +15,8 @@ import { Id } from "@/convex/_generated/dataModel";
 import getColor from "@/lib/ui/getColor";
 import { useThemeContext } from "@/context/ThemeContext";
 import { useQuery } from "convex/react";
+import useLogObserverAccess from "@/lib/hooks/useLogObserverAccess";
+import type { AccessSection } from "@/lib/observers/accessLog";
 import { useLocalSearchParams } from "expo-router";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
@@ -57,6 +59,8 @@ function Cell({ label, value, align = "flex-start", flex = 1 }: CellProps) {
   );
 }
 
+const HISTORY_SECTIONS = ["history"] as const satisfies readonly AccessSection[];
+
 export default function ObservedHistoryScreen() {
   const { theme } = useThemeContext();
   const { patientId } = useLocalSearchParams<{ patientId: Id<"users"> }>();
@@ -65,6 +69,7 @@ export default function ObservedHistoryScreen() {
     patientId,
     timezoneOffsetMinutes: new Date().getTimezoneOffset(),
   });
+  useLogObserverAccess(patientId, HISTORY_SECTIONS);
 
   return (
     <ScreenMain edges={[]}>

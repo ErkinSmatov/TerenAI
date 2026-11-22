@@ -21,6 +21,8 @@ import { Id } from "@/convex/_generated/dataModel";
 import { calculateDayTotals } from "@/lib/nutrition/calculateDayTotals";
 import useScrollY from "@/lib/hooks/reanimated/useScrollY";
 import { useQuery } from "convex/react";
+import useLogObserverAccess from "@/lib/hooks/useLogObserverAccess";
+import type { AccessSection } from "@/lib/observers/accessLog";
 import {
   useLocalSearchParams,
   useRouter,
@@ -98,6 +100,13 @@ function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+const TODAY_SECTIONS = [
+  "meals",
+  "glucose",
+  "bloodPressure",
+  "steps",
+] as const satisfies readonly AccessSection[];
+
 export default function ObservedPatientScreen() {
   const router = useRouter();
   const { theme } = useThemeContext();
@@ -108,6 +117,7 @@ export default function ObservedPatientScreen() {
     patientId,
     timezoneOffsetMinutes: new Date().getTimezoneOffset(),
   });
+  useLogObserverAccess(patientId, TODAY_SECTIONS);
 
   if (data === undefined) {
     return (
