@@ -651,7 +651,7 @@ Plans:
 **Goal:** Приложение и сервер хранят данные, без которых аналитика врача некорректна: историю веса, время измерения давления и журнал доступа наблюдателей.
 **Requirements**: DDATA-01, DDATA-02, DDATA-03, DDATA-04
 **Depends on:** Phase 78
-**Plans:** 7/11 plans executed
+**Plans:** 8/11 plans executed
 
 Plans:
 **Wave 1**
@@ -672,7 +672,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 79-08-PLAN.md — миграции бэкфилла, doctorData.check, прогон на dev, решение по prod
+- [x] 79-08-PLAN.md — миграции бэкфилла, doctorData.check, прогон на dev, решение по prod
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
