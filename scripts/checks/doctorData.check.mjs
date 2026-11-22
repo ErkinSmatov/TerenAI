@@ -87,4 +87,23 @@ assert.ok(
   "scheduleDayRecalc: нет internal.aggregates.recalcDay.default"
 );
 
+// 9) деплой B давления: чтения по recordedAt
+for (const f of ["getWeekReadings", "getMonthReadings", "getAllReadings"]) {
+  const src = read(`convex/bloodPressure/${f}.ts`);
+  assert.ok(!src.includes("_creationTime"), `bloodPressure/${f}: остался _creationTime`);
+  assert.ok(src.includes("byUserIdAndRecordedAt"), `bloodPressure/${f}: нет byUserIdAndRecordedAt`);
+}
+for (const f of ["convex/observers/getPatientToday.ts", "convex/reports/getMonthlyReport.ts"]) {
+  assert.ok(read(f).includes("byUserIdAndRecordedAt"), `${f}: нет byUserIdAndRecordedAt`);
+}
+for (const f of [
+  "app/app/(home)/bloodPressureLog.tsx",
+  "components/home/HomeBloodPressureSummary.tsx",
+  "components/charts/BloodPressureLineChart.tsx",
+]) {
+  const src = read(f);
+  assert.ok(src.includes("getBloodPressureTime("), `${f}: нет getBloodPressureTime(`);
+  assert.ok(!src.includes("reading._creationTime"), `${f}: остался reading._creationTime`);
+}
+
 console.log("doctorData.check: OK");

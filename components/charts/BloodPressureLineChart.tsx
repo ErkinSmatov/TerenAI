@@ -1,5 +1,6 @@
 import Text from "@/components/ui/Text";
 import { Doc } from "@/convex/_generated/dataModel";
+import { getBloodPressureTime } from "@/lib/health/getBloodPressureTime";
 import { useThemeContext } from "@/context/ThemeContext";
 import getColor from "@/lib/ui/getColor";
 import {
@@ -78,7 +79,7 @@ function buildSmoothPath(points: { x: number; y: number }[]): SkPath {
 
 function buildFillPath(
   points: { x: number; y: number }[],
-  bottom: number
+  bottom: number,
 ): SkPath {
   const fill = buildSmoothPath(points);
   const last = points[points.length - 1];
@@ -101,12 +102,13 @@ export default function BloodPressureLineChart({
     if (next && next !== measured) setMeasured(next);
   };
 
-  // Сортировка по времени создания записи: у `bloodPressureReadings` нет
-  // поля `recordedAt` (см. convex/tables/bloodPressureReadings.ts) — тем же
-  // полем `_creationTime` уже пользуется `ReadingRow` в HomeBloodPressureSummary.
+  // Сортировка по времени измерения: recordedAt, для старых строк — _creationTime.
   const sorted = useMemo(
-    () => [...readings].sort((a, b) => a._creationTime - b._creationTime),
-    [readings]
+    () =>
+      [...readings].sort(
+        (a, b) => getBloodPressureTime(a) - getBloodPressureTime(b),
+      ),
+    [readings],
   );
 
   const chartWidth = Math.max(measured - Y_LABELS_WIDTH, 0);
@@ -158,16 +160,14 @@ export default function BloodPressureLineChart({
 
     const xLabelStep = Math.max(
       Math.floor((sorted.length - 1) / (X_LABEL_COUNT - 1)),
-      1
+      1,
     );
     const xLabels = sorted
       .map((reading, i) => ({ reading, i }))
-      .filter(
-        ({ i }) => i % xLabelStep === 0 || i === sorted.length - 1
-      )
+      .filter(({ i }) => i % xLabelStep === 0 || i === sorted.length - 1)
       .map(({ reading, i }) => ({
         x: toX(i),
-        label: format(reading._creationTime, "HH:mm"),
+        label: format(getBloodPressureTime(reading), "HH:mm"),
       }));
 
     return { systolic, diastolic, yLabels, xLabels };
@@ -215,8 +215,7 @@ export default function BloodPressureLineChart({
             <>
               <Group>
                 {Array.from({ length: VERTICAL_GUIDE_COUNT }, (_, i) => {
-                  const x =
-                    (chartWidth * (i + 1)) / (VERTICAL_GUIDE_COUNT + 1);
+                  const x = (chartWidth * (i + 1)) / (VERTICAL_GUIDE_COUNT + 1);
                   const guide = Skia.Path.Make();
                   guide.moveTo(x, 0);
                   guide.lineTo(x, height);
@@ -286,7 +285,12 @@ export default function BloodPressureLineChart({
                     r={DOT_RADIUS + DOT_BORDER_WIDTH}
                     color={dotBorderColor}
                   />
-                  <Circle cx={p.x} cy={p.y} r={DOT_RADIUS} color={DIASTOLIC_COLOR} />
+                  <Circle
+                    cx={p.x}
+                    cy={p.y}
+                    r={DOT_RADIUS}
+                    color={DIASTOLIC_COLOR}
+                  />
                 </Group>
               ))}
               {layout.systolic.dots.map((p, i) => (
@@ -297,7 +301,12 @@ export default function BloodPressureLineChart({
                     r={DOT_RADIUS + DOT_BORDER_WIDTH}
                     color={dotBorderColor}
                   />
-                  <Circle cx={p.x} cy={p.y} r={DOT_RADIUS} color={SYSTOLIC_COLOR} />
+                  <Circle
+                    cx={p.x}
+                    cy={p.y}
+                    r={DOT_RADIUS}
+                    color={SYSTOLIC_COLOR}
+                  />
                 </Group>
               ))}
             </>
@@ -317,7 +326,7 @@ export default function BloodPressureLineChart({
                 {
                   left: Math.min(
                     Math.max(x - 16, 0),
-                    Math.max(chartWidth - 32, 0)
+                    Math.max(chartWidth - 32, 0),
                   ),
                 },
               ]}

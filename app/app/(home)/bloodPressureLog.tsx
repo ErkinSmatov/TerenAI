@@ -18,6 +18,7 @@ import { ru } from "date-fns/locale";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Doc } from "@/convex/_generated/dataModel";
+import { getBloodPressureTime } from "@/lib/health/getBloodPressureTime";
 import useScrollY from "@/lib/hooks/reanimated/useScrollY";
 import { useThemeContext } from "@/context/ThemeContext";
 import getColor from "@/lib/ui/getColor";
@@ -44,7 +45,7 @@ function ReadingRow({ reading }: ReadingRowProps) {
           {reading.pulse !== undefined ? ` · ${reading.pulse} уд/мин` : ""}
         </Text>
         <Text size="12" color={getColor("mutedForeground", undefined, theme)}>
-          {format(reading._creationTime, "d MMMM, HH:mm", { locale: ru })}
+          {format(getBloodPressureTime(reading), "d MMMM, HH:mm", { locale: ru })}
         </Text>
       </View>
       <AlertDialog

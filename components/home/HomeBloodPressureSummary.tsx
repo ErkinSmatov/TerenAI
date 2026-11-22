@@ -8,6 +8,7 @@ import SafeArea from "../ui/SafeArea";
 import BloodPressureLineChart from "../charts/BloodPressureLineChart";
 import HomeEmptyState from "./HomeEmptyState";
 import { Doc } from "@/convex/_generated/dataModel";
+import { getBloodPressureTime } from "@/lib/health/getBloodPressureTime";
 import getColor from "@/lib/ui/getColor";
 import { Link } from "expo-router";
 import { useThemeContext } from "@/context/ThemeContext";
@@ -44,7 +45,7 @@ function ReadingRow({ reading }: ReadingRowProps) {
         )}
       </View>
       <Text size="14" color={getColor("mutedForeground", undefined, theme)}>
-        {format(reading._creationTime, "HH:mm")}
+        {format(getBloodPressureTime(reading), "HH:mm")}
       </Text>
     </View>
   );
