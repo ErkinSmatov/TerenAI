@@ -34,7 +34,7 @@ metrics:
 
 1. logAccess (1981297)
 2. useLogObserverAccess и подключение в экранах (5912345)
-3. purgeUserRows и очистка в deleteUser (коммит задачи 3)
+3. purgeUserRows и очистка в deleteUser (d361d3b)
 
 ## Проверка
 
