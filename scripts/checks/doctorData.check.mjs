@@ -106,4 +106,14 @@ for (const f of [
   assert.ok(!src.includes("reading._creationTime"), `${f}: остался reading._creationTime`);
 }
 
+// 10) шаг 2: recordedAt обязателен; история наблюдателя из агрегатов
+{
+  const bp = read("convex/tables/bloodPressureReadings.ts");
+  assert.ok(bp.includes("recordedAt: v.number()"), "bloodPressureReadings: нет recordedAt: v.number()");
+  assert.ok(!bp.includes("recordedAt: v.optional"), "bloodPressureReadings: recordedAt всё ещё optional");
+  const h = read("convex/observers/getPatientHistory.ts");
+  assert.ok(h.includes("dailyAggregates"), "getPatientHistory: нет dailyAggregates");
+  assert.ok(!h.includes('query("meals")'), 'getPatientHistory: остался query("meals")');
+}
+
 console.log("doctorData.check: OK");

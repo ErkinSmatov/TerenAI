@@ -22,6 +22,8 @@ const countWithoutRecordedAt = internalQuery({
 
       return {
         scanned: page.length,
+        // поле обязательное (шаг 2); счётчик остаётся для проверки данных до деплоя на prod
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         missing: page.filter((r) => r.recordedAt === undefined).length,
         isDone,
         continueCursor,

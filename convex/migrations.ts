@@ -43,6 +43,8 @@ export const backfillObserverLinkStatus = migrations.define({
 export const backfillBloodPressureRecordedAt = migrations.define({
   table: "bloodPressureReadings",
   migrateOne: (_ctx, r) => {
+    // поле обязательное (шаг 2), миграция остаётся как история и защита при повторном запуске
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     if (r.recordedAt === undefined) return { recordedAt: r._creationTime };
   },
 });
