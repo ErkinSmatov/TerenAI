@@ -113,6 +113,7 @@ import type * as observers_utils_thresholds from "../observers/utils/thresholds.
 import type * as profiles_completeOnboarding from "../profiles/completeOnboarding.js";
 import type * as profiles_getProfile from "../profiles/getProfile.js";
 import type * as profiles_syncSubscriptionStatus from "../profiles/syncSubscriptionStatus.js";
+import type * as profiles_syncTimezone from "../profiles/syncTimezone.js";
 import type * as profiles_updateProStatus from "../profiles/updateProStatus.js";
 import type * as profiles_updateProfile from "../profiles/updateProfile.js";
 import type * as rateLimit from "../rateLimit.js";
@@ -272,6 +273,7 @@ declare const fullApi: ApiFromModules<{
   "profiles/completeOnboarding": typeof profiles_completeOnboarding;
   "profiles/getProfile": typeof profiles_getProfile;
   "profiles/syncSubscriptionStatus": typeof profiles_syncSubscriptionStatus;
+  "profiles/syncTimezone": typeof profiles_syncTimezone;
   "profiles/updateProStatus": typeof profiles_updateProStatus;
   "profiles/updateProfile": typeof profiles_updateProfile;
   rateLimit: typeof rateLimit;
