@@ -1,6 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { query } from "../_generated/server";
 import { v } from "convex/values";
+import { getBloodPressureTime } from "@/lib/health/getBloodPressureTime";
 import { getMealTime } from "@/lib/meals/getMealTime";
 import logError from "@/lib/utils/logError";
 import { hasHealthBlocks } from "@/lib/profile/hasHealthBlocks";
@@ -266,11 +267,11 @@ const getMonthlyReport = query({
       // Давление
       const bloodPressureReadings = await ctx.db
         .query("bloodPressureReadings")
-        .withIndex("byUserId", (idx) =>
+        .withIndex("byUserIdAndRecordedAt", (idx) =>
           idx
             .eq("userId", userId)
-            .gte("_creationTime", rangeStartUtc)
-            .lt("_creationTime", rangeEndUtc)
+            .gte("recordedAt", rangeStartUtc)
+            .lt("recordedAt", rangeEndUtc)
         )
         .collect();
 
@@ -280,7 +281,7 @@ const getMonthlyReport = query({
       >();
 
       for (const reading of bloodPressureReadings) {
-        const dateKey = localDateOf(reading._creationTime);
+        const dateKey = localDateOf(getBloodPressureTime(reading));
         const entry = days.get(dateKey);
         if (!entry) continue;
 

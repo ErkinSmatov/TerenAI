@@ -1,6 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { query } from "../_generated/server";
 import { v } from "convex/values";
+import { getBloodPressureTime } from "@/lib/health/getBloodPressureTime";
 import logError from "@/lib/utils/logError";
 import {
   assertLocalWeekBounds,
@@ -22,11 +23,11 @@ const getWeekReadings = query({
 
       const readings = await ctx.db
         .query("bloodPressureReadings")
-        .withIndex("byUserId", (idx) =>
+        .withIndex("byUserIdAndRecordedAt", (idx) =>
           idx
             .eq("userId", userId)
-            .gte("_creationTime", weekStartUtc)
-            .lt("_creationTime", weekEndUtc)
+            .gte("recordedAt", weekStartUtc)
+            .lt("recordedAt", weekEndUtc)
         )
         .collect();
 
@@ -34,7 +35,7 @@ const getWeekReadings = query({
       for (const reading of readings) {
         const dayIndex = getLocalWeekDayIndex(
           dayStartsUtc,
-          reading._creationTime
+          getBloodPressureTime(reading)
         );
         if (dayIndex >= 0 && dayIndex < 7) {
           week[dayIndex].push(reading);
@@ -42,7 +43,7 @@ const getWeekReadings = query({
       }
 
       for (const dayReadings of week) {
-        dayReadings.sort((a, b) => b._creationTime - a._creationTime);
+        dayReadings.sort((a, b) => getBloodPressureTime(b) - getBloodPressureTime(a));
       }
 
       return week;

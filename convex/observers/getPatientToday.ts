@@ -1,5 +1,6 @@
 import { query } from "../_generated/server";
 import { v } from "convex/values";
+import { getBloodPressureTime } from "@/lib/health/getBloodPressureTime";
 import { getMealTime } from "@/lib/meals/getMealTime";
 import logError from "@/lib/utils/logError";
 import { assertObserverAccess } from "../utils/observerAuth";
@@ -60,14 +61,16 @@ const getPatientToday = query({
 
       const bloodPressureReadings = await ctx.db
         .query("bloodPressureReadings")
-        .withIndex("byUserId", (q) =>
+        .withIndex("byUserIdAndRecordedAt", (q) =>
           q
             .eq("userId", patientId)
-            .gte("_creationTime", startUtc)
-            .lt("_creationTime", endUtc)
+            .gte("recordedAt", startUtc)
+            .lt("recordedAt", endUtc)
         )
         .collect();
-      bloodPressureReadings.sort((a, b) => b._creationTime - a._creationTime);
+      bloodPressureReadings.sort(
+        (a, b) => getBloodPressureTime(b) - getBloodPressureTime(a)
+      );
 
       const movement = await ctx.db
         .query("movementData")

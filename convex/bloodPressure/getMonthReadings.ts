@@ -1,6 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { query } from "../_generated/server";
 import { v } from "convex/values";
+import { getBloodPressureTime } from "@/lib/health/getBloodPressureTime";
 import logError from "@/lib/utils/logError";
 import {
   assertLocalMonthBounds,
@@ -22,11 +23,11 @@ const getMonthReadings = query({
 
       const readings = await ctx.db
         .query("bloodPressureReadings")
-        .withIndex("byUserId", (idx) =>
+        .withIndex("byUserIdAndRecordedAt", (idx) =>
           idx
             .eq("userId", userId)
-            .gte("_creationTime", monthStartUtc)
-            .lt("_creationTime", monthEndUtc)
+            .gte("recordedAt", monthStartUtc)
+            .lt("recordedAt", monthEndUtc)
         )
         .collect();
 
@@ -37,7 +38,7 @@ const getMonthReadings = query({
       for (const reading of readings) {
         const dayIndex = getLocalMonthDayIndex(
           dayStartsUtc,
-          reading._creationTime
+          getBloodPressureTime(reading)
         );
         if (dayIndex >= 0 && dayIndex < dayStartsUtc.length - 1) {
           month[dayIndex].push(reading);
@@ -45,7 +46,7 @@ const getMonthReadings = query({
       }
 
       for (const dayReadings of month) {
-        dayReadings.sort((a, b) => b._creationTime - a._creationTime);
+        dayReadings.sort((a, b) => getBloodPressureTime(b) - getBloodPressureTime(a));
       }
 
       return month;
