@@ -4,6 +4,7 @@ import { Id } from "../_generated/dataModel";
 import { v } from "convex/values";
 import logError from "@/lib/utils/logError";
 import { resolveEatenAt } from "../utils/resolveEatenAt";
+import { scheduleRecalcForTimes } from "../aggregates/scheduleDayRecalc";
 
 const createMeal = mutation({
   args: {
@@ -16,12 +17,14 @@ const createMeal = mutation({
       const userId = await getAuthUserId(ctx);
       if (userId === null) throw new Error("Unauthorized");
 
+      const eatenAt = resolveEatenAt(args.eatenAt, Date.now());
       const mealId = await ctx.db.insert("meals", {
         userId,
         status: args.status ?? "pending",
         photoStorageId: args.photoStorageId,
-        eatenAt: resolveEatenAt(args.eatenAt, Date.now()),
+        eatenAt,
       });
+      await scheduleRecalcForTimes(ctx, userId, [eatenAt]);
 
       return mealId;
     } catch (error) {

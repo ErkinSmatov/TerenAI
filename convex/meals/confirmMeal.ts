@@ -5,6 +5,7 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import logError from "@/lib/utils/logError";
 import { resolveEatenAt } from "../utils/resolveEatenAt";
+import { scheduleRecalcForTimes } from "../aggregates/scheduleDayRecalc";
 
 const confirmMeal = mutation({
   args: {
@@ -54,6 +55,7 @@ const confirmMeal = mutation({
         confirmedItems: cleanItems,
         eatenAt,
       });
+      await scheduleRecalcForTimes(ctx, userId, [eatenAt]);
 
       await ctx.scheduler.runAfter(
         0,

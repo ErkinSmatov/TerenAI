@@ -3,6 +3,8 @@ import { v } from "convex/values";
 import { mealsFields } from "../tables/meals";
 import { partial } from "convex-helpers/validators";
 import logError from "@/lib/utils/logError";
+import { getMealTime } from "@/lib/meals/getMealTime";
+import { scheduleRecalcForTimes } from "../aggregates/scheduleDayRecalc";
 
 const {
   userId: _userId,
@@ -25,6 +27,10 @@ export const updateMealInternal = internalMutation({
       if (existingMeal.userId !== userId) throw new Error("Forbidden");
 
       await ctx.db.patch(id, meal);
+      // eatenAt не меняется, день один (иначе пересчитывать старый и новый).
+      await scheduleRecalcForTimes(ctx, existingMeal.userId, [
+        getMealTime(existingMeal),
+      ]);
       return null;
     } catch (error) {
       logError("updateMealInternal error", error);

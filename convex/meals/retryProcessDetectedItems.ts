@@ -4,6 +4,8 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { rateLimiter } from "../rateLimit";
 import logError from "@/lib/utils/logError";
+import { getMealTime } from "@/lib/meals/getMealTime";
+import { scheduleRecalcForTimes } from "../aggregates/scheduleDayRecalc";
 
 const retryProcessDetectedItems = mutation({
   args: { mealId: v.id("meals") },
@@ -23,6 +25,8 @@ const retryProcessDetectedItems = mutation({
       await rateLimiter.limit(ctx, "mealRetry", { key: mealId, throws: true });
 
       await ctx.db.patch(mealId, { status: "processing" });
+      // error -> processing меняет участие блюда в агрегате дня.
+      await scheduleRecalcForTimes(ctx, userId, [getMealTime(meal)]);
 
       await ctx.scheduler.runAfter(
         0,

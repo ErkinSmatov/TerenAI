@@ -1,6 +1,8 @@
 import { v } from "convex/values";
 import { mutation } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
+import { getMealTime } from "@/lib/meals/getMealTime";
+import { scheduleRecalcForTimes } from "../aggregates/scheduleDayRecalc";
 import getFoodMacros from "../../lib/food/getFoodMacros";
 import getFoodNutrients from "../../lib/food/getFoodNutrients";
 import { MacrosType, MicrosType, NutrientsType } from "../tables/mealItems";
@@ -103,6 +105,7 @@ const replaceMealItems = mutation({
       totalMicros,
       totalNutrients,
     });
+    await scheduleRecalcForTimes(ctx, meal.userId, [getMealTime(meal)]);
 
     return null;
   },

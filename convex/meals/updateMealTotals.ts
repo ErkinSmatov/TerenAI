@@ -1,5 +1,7 @@
 import { MutationCtx } from "../_generated/server";
 import { Id } from "../_generated/dataModel";
+import { getMealTime } from "@/lib/meals/getMealTime";
+import { scheduleRecalcForTimes } from "../aggregates/scheduleDayRecalc";
 import { MacrosType, MicrosType, NutrientsType } from "../tables/mealItems";
 import {
   getEmptyNutrients,
@@ -60,4 +62,9 @@ export const updateMealTotals = async (
     totalMicros,
     totalNutrients,
   });
+
+  const meal = await ctx.db.get(mealId);
+  if (meal) {
+    await scheduleRecalcForTimes(ctx, meal.userId, [getMealTime(meal)]);
+  }
 };
