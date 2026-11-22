@@ -10,6 +10,7 @@ import {
 import Button from "@/components/ui/Button";
 import Text from "@/components/ui/Text";
 import { Toast } from "@/components/ui/Toast";
+import WeightHistoryChart from "@/components/charts/WeightHistoryChart";
 import WeightPicker from "@/components/weight/WeightPicker";
 import { api } from "@/convex/_generated/api";
 import useScrollY from "@/lib/hooks/reanimated/useScrollY";
@@ -58,6 +59,8 @@ export default function WeeklyWeighInScreen() {
         }
       : "skip"
   );
+
+  const history = useQuery(api.weights.getHistory.default, {});
 
   const isMetric = profile?.data?.measurementSystem === "metric";
 
@@ -114,6 +117,10 @@ export default function WeeklyWeighInScreen() {
         scrollViewProps={{ onScroll }}
         safeAreaProps={{ edges: ["left", "right", "bottom"] }}
       >
+        {history !== undefined && (
+          <WeightHistoryChart entries={history} isMetric={isMetric} />
+        )}
+
         <View style={styles.pickerContainer}>
           {profile?.data &&
             (isMetric ? (
