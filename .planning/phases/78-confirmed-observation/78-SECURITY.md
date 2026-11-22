@@ -1,8 +1,8 @@
 ---
 phase: 78
 slug: confirmed-observation
-status: open
-threats_open: 1
+status: secured
+threats_open: 0
 asvs_level: 1
 block_on: high
 created: 2026-11-17
@@ -50,9 +50,9 @@ created: 2026-11-17
 | T-78-16 | Repudiation | отзыв/отмена | mitigate | closed | строки не удаляются, пишутся status/endedBy/respondedAt (`revokeLink.ts`, `cancelRequest.ts`); `patchPairLinks` сохраняет историю других статусов (WR-05) |
 | T-78-17 | EoP | подтверждение просроченного | mitigate | closed | `respondToRequest.ts:35-42` `isPendingExpired` до перехода -> expired |
 | T-78-18 | InfoDisc | экран после отзыва | mitigate | closed | `getPatientToday` за шлюзом; `observedPatient/[patientId].tsx:44` `ErrorBoundary` |
-| T-78-19 | InfoDisc | перебор кода redeemCode | mitigate | OPEN | см. ниже (обход через legacy-ветку) |
+| T-78-19 | InfoDisc | перебор кода redeemCode | mitigate | closed | `redeemCode.ts:123-131` три лимитера (`observerCodeGlobal`, `observerCodeRedeem`, `observerCodeGuess`, `throws: true`); после них ни одного `throw`/`failure(`: все ошибочные выходы через `failureCharged()` (`:47-53`, вызовы `:140,146,172,175,180,202`), для legacy возвращает `null`; `failure()` только до лимитов (`:114`); assert `observerGate.check.mjs:58,68` (коммит fc9e193) |
 | T-78-20 | InfoDisc | ответ redeemCode | mitigate | closed | `redeemCode.ts` возвращает только `{ok, linkId, status}` или код ошибки; displayName/email/phone в файле нет |
-| T-78-21 | DoS | спам запросами и push | mitigate | closed | rate-limit, cooldown (`linkStatus.ts:99-104`), `shouldNotifyRequest`, `isQuietHours`, потолок `MAX_PENDING_PER_PATIENT = 20` (`redeemCode.ts:50`); оговорка по legacy-ветке в T-78-19 |
+| T-78-21 | DoS | спам запросами и push | mitigate | closed | rate-limit, cooldown (`linkStatus.ts:99-104`), `shouldNotifyRequest`, `isQuietHours`, потолок `MAX_PENDING_PER_PATIENT = 20` (`redeemCode.ts:67`); legacy-ветка больше не обходит лимиты, см. T-78-19 |
 | T-78-22 | InfoDisc | различимые ответы | accept | closed | см. журнал принятых рисков |
 | T-78-23 | EoP | cron expirePendingLinks | mitigate | closed | `expirePendingLinks.ts` `internalMutation`, только pending -> expired по индексу `byStatusAndRequestedAt`; `crons.ts:22` |
 | T-78-24 | InfoDisc | логирование | mitigate | closed | `logError` пишет только `error.message` (`lib/utils/logError.ts`); код в сообщения не попадает |
@@ -78,22 +78,28 @@ created: 2026-11-17
 | T-78-44 | DoS | деплой шага 2 до миграции | mitigate | closed | последовательность 78-10 -> 78-11 соблюдена, `prod-done`; блокера "prod-deferred" нет |
 | T-78-45 | EoP | регрессии доступа | mitigate | closed | автоматические assert (`verifyLinkStatus`, `observerGate.check`) + ручной сквозной сценарий (`approved`, 78-11-SUMMARY). Оговорка: пользователь не детализировал шаги |
 
-*Статус: open · closed. Итого: 45 угроз, 44 closed, 1 OPEN.*
+*Статус: open · closed. Итого: 45 угроз, 45 closed, 0 OPEN.*
 
 ---
 
 ## Открытые угрозы
 
-### T-78-19 (OPEN, серьёзность medium) — перебор кода обходит rate-limit через legacy-ветку
+Нет. T-78-19 закрыта повторной проверкой 2026-11-22 (коммит fc9e193).
 
-Объявленная митигация: после списания лимитов результат возвращается, а не бросается, чтобы запись лимита не откатывалась.
+### T-78-19 (CLOSED) — перебор кода через legacy-ветку
 
-Факт: `convex/observers/redeemCode.ts:30-40` в `failure()` при `supportsPending !== true` делает `throw new Error(...)`. Флаг `supportsPending` приходит от клиента (`args.supportsPending`, `redeemCode.ts:~84`), т.е. атакующий сам выбирает legacy-ветку, не передавая его. Исключение откатывает всю мутацию, включая записи `observerCodeGlobal`, `observerCodeRedeem`, `observerCodeGuess` (`redeemCode.ts:99-107`). Комментарий в коде («подбор всё равно режет observerCodeGlobal») неверен: глобальный лимит тоже откатывается при броске в той же транзакции.
+Ранее: `failure()` бросала `Error` для клиентов без `supportsPending` после списания лимитов, исключение откатывало записи rate-limiter, и перебор кода не ограничивался.
 
-Эффект: промах (`CODE_NOT_FOUND`, `CANNOT_OBSERVE_SELF`, cooldown) не расходует лимит; перебор 100 000 значений кода не ограничен. Успешное попадание (`success()` возвращает Id) создаёт pending-запрос и подтверждает существование кода. Личность пациента не раскрывается (D-05), данные недоступны без подтверждения, спам ограничен потолком 20 pending, dedup push 24 ч и тихими часами. Поэтому не high, но объявленная митигация отсутствует.
+Проверка текущего кода `convex/observers/redeemCode.ts`:
+- Лимиты списываются в `:123-131` (global, redeem по observerId, guess по `observerId:code`), все с `throws: true`.
+- `failure()` (бросает для legacy) вызывается единственный раз, в `:114`, до лимитов: проверка формата, ничего не списано.
+- После лимитов все ошибочные выходы идут через `failureCharged()` (`:47-53`): `:140` (код не найден), `:146` (сам себе), `:172` (cooldown), `:175` (forbidden), `:180` (noop без связи), `:202` (потолок 20 pending). Для legacy возвращается `null`, для нового клиента `{ok:false, error}`. Исключение не бросается, записи лимитеров сохраняются.
+- Успешные выходы (`success()`, `:187`, `:231`) тоже возвращают значение.
+- Хелперы после лимитов (`loadPairLinks`, `pickEffectiveLink`, `normalizeLinkStatus`, `isPendingExpired`, `resolveTransition`, `notifyPatient`, `pickLatestTokenRows`, `isQuietHours`): `throw` в `pairLinks.ts`, `linkStatus.ts`, `tokenDedupe.ts`, `pushRules.ts` отсутствует. Бросить могут только `ctx.db`/`ctx.scheduler` при внутренней ошибке (допустимо, не нормальный путь).
+- `catch` (`:232-235`) логирует через `logError` и делает `throw error`. Это относится только к исключениям, т.е. к ошибкам самих лимитеров (превышение лимита, задуманное поведение: отказ без списания лишнего) и к неожиданным внутренним сбоям. Ни один нормальный путь управления сюда не попадает после списания.
+- Регрессия закреплена: `scripts/checks/observerGate.check.mjs:58` (нет `throw new Error(` между первым лимитом и catch) и `:68` (нет `failure(` после лимитов).
 
-Файлы: `/Users/smatov/GitLab/CalYo/convex/observers/redeemCode.ts`.
-Рекомендация: в legacy-ветке не бросать после списания лимитов (возвращать значение, пригодное для старого клиента, например `null`/ошибочный Id не годится — подобрать контракт), либо считать лимиты в отдельной транзакции/действии, либо отключить legacy-ветку после обновления тестеров.
+Остаточное отличие (не уязвимость): legacy-клиент получает `null` и покажет «успех» без доступа (см. флаг 3).
 
 ---
 
@@ -102,7 +108,7 @@ created: 2026-11-17
 | ID риска | Угроза | Обоснование | Принял | Дата |
 |----------|--------|-------------|--------|------|
 | AR-78-01 | T-78-10 | Миграция D-13 переводит в active только уже существовавшие (ранее работавшие) связи; доступ не расширяется; миграция идемпотентна (`migrations.ts:19`). Выполнена 2026-11-17 на 6 строках. | план 78 / пользователь (prod-done) | 2026-11-17 |
-| AR-78-02 | T-78-22 | `REQUEST_NOT_ACCEPTED` отличим от `CODE_NOT_FOUND` и раскрывает существование кода; согласовано D-10 (нейтральный текст), перебор ограничен лимитами (см. T-78-19, где лимит сейчас обходим). | план 78 (D-10) | 2026-11-17 |
+| AR-78-02 | T-78-22 | `REQUEST_NOT_ACCEPTED` отличим от `CODE_NOT_FOUND` и раскрывает существование кода; согласовано D-10 (нейтральный текст), перебор ограничен тремя лимитерами, которые больше не обходятся через legacy-ветку (T-78-19 закрыта, fc9e193). | план 78 (D-10) | 2026-11-17 |
 | AR-78-03 | T-78-28 | Пациент видит имя наблюдателя для осознанного согласия. Ужесточено WR-06: email и телефон в `getIncomingRequests` маскируются (`observerSummary.ts:5-16`, `maskContacts: true`). Для активных связей (`getMyObservers`) контакты открыты, как и раньше. | план 78 / WR-06 | 2026-11-17 |
 
 ---
@@ -112,8 +118,8 @@ created: 2026-11-17
 Из SUMMARY `## Threat Flags` отдельных незамаппленных пунктов не найдено. Замечания аудитора (не блокеры, предупреждения):
 
 1. Один деплоймент `keen-meerkat-110` для dev и релизных сборок (78-10-SUMMARY): любой dev-деплой и миграция сразу влияют на пользователей; тестовые действия видят реальные данные. Планы исходили из раздельных окружений.
-2. `observerCodeGlobal` (300/час, один счётчик на деплоймент, `rateLimit.ts:31-35`): после исправления T-78-19 несколько аккаунтов смогут исчерпать общий лимит и заблокировать ввод кода всем (DoS), компромисс описан в коде.
-3. `redeemCode` legacy-ветка возвращает голый Id связи при успехе (`redeemCode.ts:~45`) и не различает pending/active для старого клиента; старый клиент на pending покажет «успех» без доступа (известное остаточное отличие 78-10).
+2. `observerCodeGlobal` (300/час, один счётчик на деплоймент, `rateLimit.ts:31-35`): теперь, когда T-78-19 исправлена, несколько аккаунтов смогут исчерпать общий лимит и заблокировать ввод кода всем (DoS), компромисс описан в коде.
+3. `redeemCode` legacy-ветка возвращает голый Id связи при успехе (`redeemCode.ts:61`), а после списания лимитов при любой ошибке возвращает `null` без исключения (`:51`, фикс T-78-19). Старый клиент на pending и на ошибку покажет «успех» без доступа (известное остаточное отличие 78-10, принятый компромисс ради сохранения лимитов).
 4. Для активных связей `getObservedPatients` отдаёт `displayName` с немаскированными email/телефоном (унаследованное поведение, вне объёма плана).
 
 ---
@@ -123,6 +129,7 @@ created: 2026-11-17
 | Дата аудита | Угроз всего | Closed | Open | Выполнил |
 |-------------|-------------|--------|------|----------|
 | 2026-11-17 | 45 | 44 | 1 | gsd-security-auditor (Claude) |
+| 2026-11-22 | 45 | 45 | 0 | gsd-security-auditor (Claude) |
 
 ---
 
@@ -130,7 +137,7 @@ created: 2026-11-17
 
 - [x] У всех угроз есть disposition (mitigate / accept / transfer)
 - [x] Принятые риски записаны в журнал
-- [ ] `threats_open: 0` подтверждено (открыта T-78-19)
-- [ ] `status: verified` выставлен во frontmatter
+- [x] `threats_open: 0` подтверждено (T-78-19 закрыта 2026-11-22)
+- [x] `status: secured` выставлен во frontmatter
 
-**Утверждение:** pending (ожидается устранение T-78-19)
+**Утверждение:** secured (2026-11-22)
