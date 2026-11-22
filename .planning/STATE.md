@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: milestone
-status: executing
+status: verifying
 stopped_at: Completed 79-05-PLAN.md
-last_updated: "2026-11-22T11:58:16.253Z"
+last_updated: "2026-11-22T12:10:00.946Z"
 progress:
   total_phases: 26
-  completed_phases: 11
+  completed_phases: 12
   total_plans: 123
-  completed_plans: 117
-  percent: 42
+  completed_plans: 118
+  percent: 46
 ---
 
 # Project State
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-08-05)
 ## Current Position
 
 Phase: 79 (doctor-data) — EXECUTING
-Plan: 11 of 11 (10 выполнено)
-Status: Ready to execute
+Plan: 11 of 11 (11 выполнено)
+Status: Phase complete — ready for verification
 
 Next step: /gsd:execute-phase 79 (волна 5: 79-09, 79-10)
 
-Progress: [██████████] 95%
+Progress: [██████████] 96%
 
 ## Performance Metrics
 
@@ -74,6 +74,7 @@ Progress: [██████████] 95%
 | Phase 74 P01 | 10min | 2 tasks | 4 files |
 | Phase 74 P06 | 15min | 2 tasks | 9 files |
 | Phase 79 P04 | 15m | 3 tasks | 7 files |
+| Phase 79 P11 | n/a | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -99,6 +100,7 @@ Recent decisions affecting current work:
 - [Phase 79]: 79-07: пересчёт дня ставится в мутации-писателе; импорт глюкозы — один вызов на пачку
 - [Phase 79]: A1 (79-03) подтверждено пользователем: пояс пациента = profiles.timezoneOffsetMinutes -> pushTokens -> 0, историю при смене пояса не пересчитываем
 - [Phase 79]: prod отложен пользователем для фазы 79 (prod-deferred): на prod ничего не выполнять; план 11 только на dev
+- [Phase 79]: 79-11: prod остаётся на шаге 1 схемы (recordedAt optional); шаг 2 на prod только после миграции и missing 0
 
 ### Roadmap Evolution
 
