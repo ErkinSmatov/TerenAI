@@ -3,6 +3,7 @@ import { mutation } from "../_generated/server";
 import { profilesFields } from "../tables/profiles";
 import { Doc } from "../_generated/dataModel";
 import logError from "@/lib/utils/logError";
+import { recordWeightEntry } from "../utils/recordWeightEntry";
 
 const completeOnboarding = mutation({
   args: {
@@ -26,6 +27,11 @@ const completeOnboarding = mutation({
       };
 
       await ctx.db.patch(profile._id, patch);
+
+      // Начальная запись истории веса (D-01).
+      if (args.data !== undefined) {
+        await recordWeightEntry(ctx, userId, args.data.weight, Date.now());
+      }
 
       return null;
     } catch (error) {

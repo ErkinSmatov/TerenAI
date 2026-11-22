@@ -151,9 +151,11 @@ import type * as utils_localWeekBounds from "../utils/localWeekBounds.js";
 import type * as utils_observerAuth from "../utils/observerAuth.js";
 import type * as utils_otp from "../utils/otp.js";
 import type * as utils_otpErrors from "../utils/otpErrors.js";
+import type * as utils_recordWeightEntry from "../utils/recordWeightEntry.js";
 import type * as utils_resolveEatenAt from "../utils/resolveEatenAt.js";
 import type * as utils_resolveRecordedAt from "../utils/resolveRecordedAt.js";
 import type * as utils_streakDays from "../utils/streakDays.js";
+import type * as weights_getHistory from "../weights/getHistory.js";
 
 import type {
   ApiFromModules,
@@ -313,9 +315,11 @@ declare const fullApi: ApiFromModules<{
   "utils/observerAuth": typeof utils_observerAuth;
   "utils/otp": typeof utils_otp;
   "utils/otpErrors": typeof utils_otpErrors;
+  "utils/recordWeightEntry": typeof utils_recordWeightEntry;
   "utils/resolveEatenAt": typeof utils_resolveEatenAt;
   "utils/resolveRecordedAt": typeof utils_resolveRecordedAt;
   "utils/streakDays": typeof utils_streakDays;
+  "weights/getHistory": typeof weights_getHistory;
 }>;
 declare const fullApiWithMounts: typeof fullApi;
 
