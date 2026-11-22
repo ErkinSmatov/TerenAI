@@ -103,6 +103,7 @@ import type * as observers_getMyObservers from "../observers/getMyObservers.js";
 import type * as observers_getObservedPatients from "../observers/getObservedPatients.js";
 import type * as observers_getPatientHistory from "../observers/getPatientHistory.js";
 import type * as observers_getPatientToday from "../observers/getPatientToday.js";
+import type * as observers_logAccess from "../observers/logAccess.js";
 import type * as observers_redeemCode from "../observers/redeemCode.js";
 import type * as observers_regenerateCode from "../observers/regenerateCode.js";
 import type * as observers_respondToRequest from "../observers/respondToRequest.js";
@@ -263,6 +264,7 @@ declare const fullApi: ApiFromModules<{
   "observers/getObservedPatients": typeof observers_getObservedPatients;
   "observers/getPatientHistory": typeof observers_getPatientHistory;
   "observers/getPatientToday": typeof observers_getPatientToday;
+  "observers/logAccess": typeof observers_logAccess;
   "observers/redeemCode": typeof observers_redeemCode;
   "observers/regenerateCode": typeof observers_regenerateCode;
   "observers/respondToRequest": typeof observers_respondToRequest;
