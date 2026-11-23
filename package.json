@@ -4,6 +4,7 @@
   "version": "1.3.0",
   "scripts": {
     "postinstall": "patch-package",
+    "test": "vitest run",
     "dev:client": "APP_VARIANT=development npx expo start",
     "dev:server": "npx convex dev",
     "prebuild": "APP_VARIANT=development npx expo prebuild",
@@ -99,6 +100,7 @@
     "expo-system-ui": "~6.0.8",
     "expo-web-browser": "~15.0.8",
     "lucide-react-native": "^0.543.0",
+    "otpauth": "9.6.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-native": "0.81.5",
@@ -126,9 +128,11 @@
   "devDependencies": {
     "@babel/core": "^7.25.2",
     "@convex-dev/eslint-plugin": "^1.0.0",
+    "@edge-runtime/vm": "5.0.0",
     "@eslint/js": "^9.39.1",
     "@types/react": "~19.1.10",
     "@types/stream-json": "^1.7.8",
+    "convex-test": "0.0.41",
     "eslint": "^9.39.1",
     "eslint-config-expo": "~10.0.0",
     "eslint-plugin-react-compiler": "^19.1.0-rc.2",
@@ -139,7 +143,8 @@
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "~5.9.2",
-    "typescript-eslint": "^8.46.3"
+    "typescript-eslint": "^8.46.3",
+    "vitest": "5.1.1"
   },
   "private": true
 }
