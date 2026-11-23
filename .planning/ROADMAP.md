@@ -695,7 +695,44 @@ Plans:
 **Goal:** Врач клиники регистрируется, проходит ручную верификацию и входит в кабинет с двухфакторной защитой; клиника и роли заведены.
 **Requirements**: DAUTH-01, DAUTH-02, DAUTH-03, DAUTH-04
 **Depends on:** Phase 78
-**Plans:** 0/TBD
+**Plans:** 15 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 80-01-PLAN.md — vitest + convex-test в CalYo, spike otpauth и identity (checkpoint легитимности пакетов)
+- [ ] 80-02-PLAN.md — схема: clinics, doctorTotp, doctorSessions, platformAdmins, auditEvents, расширение doctors/accessLogs, лимиты, деплой на dev
+- [ ] 80-03-PLAN.md — каркас TerenDesk (Next.js, Tailwind, shadcn, Convex Auth), spike Next 16, первый локальный коммит (checkpoint пакетов)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 80-04-PLAN.md — единый шлюз convex/doctor/gateway.ts, аудит отказов, accessPatient, doctorGate.check
+- [ ] 80-05-PLAN.md — провайдер doctor-password, 8-значные письма verify/reset, изоляция users врача, регрессия входа пациентов (checkpoint)
+- [ ] 80-09-PLAN.md — TerenDesk: convexApi, стадии, Server Actions, proxy с CSP, общие компоненты форм
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 80-06-PLAN.md — TOTP: шифрование секрета, настройка, проверка с защитой от повтора и перебора
+- [ ] 80-07-PLAN.md — getMyStage, completeRegistration (pending), аудит входа/выхода, getMyProfile
+- [ ] 80-10-PLAN.md — TerenDesk: вход, регистрация, подтверждение email, сброс пароля
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 80-08-PLAN.md — convex/admin/*: верификация, клиники, роли, сброс 2FA, письма; деплой на dev
+- [ ] 80-11-PLAN.md — TerenDesk: данные врача, настройка TOTP с QR, ввод кода при входе
+- [ ] 80-12-PLAN.md — TerenDesk: кабинет (pending, rejected, verified), шапка со статусом и ролью
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 80-13-PLAN.md — TerenDesk /admin: заявки, врачи, клиники, карточка врача
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
+- [ ] 80-14-PLAN.md — контрактная проверка, полный прогон, выбор хостинга и отправителя, e2e на dev (checkpoint)
+
+**Wave 7** *(blocked on Wave 6 completion)*
+
+- [ ] 80-15-PLAN.md — push в GitHub и прод-деплой по подтверждению, домен terenai-desk.kz, прод-админ (checkpoint)
 
 **Success Criteria** (what must be TRUE):
 
