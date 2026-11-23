@@ -695,13 +695,13 @@ Plans:
 **Goal:** Врач клиники регистрируется, проходит ручную верификацию и входит в кабинет с двухфакторной защитой; клиника и роли заведены.
 **Requirements**: DAUTH-01, DAUTH-02, DAUTH-03, DAUTH-04
 **Depends on:** Phase 78
-**Plans:** 15 plans
+**Plans:** 1/15 plans executed
 
 Plans:
 **Wave 1**
 
 - [ ] 80-01-PLAN.md — vitest + convex-test в CalYo, spike otpauth и identity (checkpoint легитимности пакетов)
-- [ ] 80-02-PLAN.md — схема: clinics, doctorTotp, doctorSessions, platformAdmins, auditEvents, расширение doctors/accessLogs, лимиты, деплой на dev
+- [x] 80-02-PLAN.md — схема: clinics, doctorTotp, doctorSessions, platformAdmins, auditEvents, расширение doctors/accessLogs, лимиты, деплой на dev
 - [ ] 80-03-PLAN.md — каркас TerenDesk (Next.js, Tailwind, shadcn, Convex Auth), spike Next 16, первый локальный коммит (checkpoint пакетов)
 
 **Wave 2** *(blocked on Wave 1 completion)*
