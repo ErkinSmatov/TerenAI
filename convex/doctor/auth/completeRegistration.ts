@@ -11,7 +11,7 @@ type Result =
   | { ok: false; code: "invalid_input"; field: Field }
   | { ok: false; code: "already_registered" | "admin_account" };
 
-// Регистрация врача (D-03, D-04, D-11): всегда pending, без clinicId и роли.
+// Регистрация врача (D-03, D-04, D-11): всегда pending, без клиники и роли.
 // Клинику и роль пишет только admin/* (D-12).
 export default authedMutation({
   name: "doctor/auth/completeRegistration",
