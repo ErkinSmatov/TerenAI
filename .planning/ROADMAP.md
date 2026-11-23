@@ -695,7 +695,7 @@ Plans:
 **Goal:** Врач клиники регистрируется, проходит ручную верификацию и входит в кабинет с двухфакторной защитой; клиника и роли заведены.
 **Requirements**: DAUTH-01, DAUTH-02, DAUTH-03, DAUTH-04
 **Depends on:** Phase 78
-**Plans:** 12/15 plans executed
+**Plans:** 13/15 plans executed
 
 Plans:
 **Wave 1**
@@ -724,7 +724,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 80-13-PLAN.md — TerenDesk /admin: заявки, врачи, клиники, карточка врача
+- [x] 80-13-PLAN.md — TerenDesk /admin: заявки, врачи, клиники, карточка врача
 
 **Wave 6** *(blocked on Wave 5 completion)*
 
