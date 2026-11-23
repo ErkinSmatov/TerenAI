@@ -37,7 +37,8 @@
     "script:verifyRecordedAt": "TZ=Europe/Berlin ts-node -r tsconfig-paths/register scripts/verifyRecordedAt.ts",
     "script:verifyWeightEntries": "ts-node -r tsconfig-paths/register scripts/verifyWeightEntries.ts",
     "script:verifyAccessThrottle": "ts-node -r tsconfig-paths/register scripts/verifyAccessThrottle.ts",
-    "script:verifyDailyAggregates": "TZ=Europe/Berlin ts-node -r tsconfig-paths/register scripts/verifyDailyAggregates.ts"
+    "script:verifyDailyAggregates": "TZ=Europe/Berlin ts-node -r tsconfig-paths/register scripts/verifyDailyAggregates.ts",
+    "check:doctorGate": "node scripts/checks/doctorGate.check.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^2.0.23",
