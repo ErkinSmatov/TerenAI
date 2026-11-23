@@ -17,7 +17,24 @@ import { isActiveLink } from "@/lib/observers/linkStatus";
  * Доступ только при статусе active (LINK-01, Фаза 78): pending, declined,
  * revoked, expired дают Forbidden. collect, а не first — у пары могут быть
  * дубликаты, решает любая активная строка.
+ *
+ * Веб-шлюз врача (convex/doctor/gateway.ts, Фаза 80) использует то же ядро
+ * через hasActiveObserverLink.
  */
+export async function hasActiveObserverLink(
+  ctx: QueryCtx | MutationCtx,
+  observerId: Id<"users">,
+  patientId: Id<"users">
+): Promise<boolean> {
+  const links = await ctx.db
+    .query("observerLinks")
+    .withIndex("byObserverAndPatient", (q) =>
+      q.eq("observerId", observerId).eq("patientId", patientId)
+    )
+    .collect();
+  return links.some(isActiveLink);
+}
+
 export async function assertObserverAccess(
   ctx: QueryCtx | MutationCtx,
   targetUserId: Id<"users">
@@ -25,13 +42,9 @@ export async function assertObserverAccess(
   const observerId = await getAuthUserId(ctx);
   if (observerId === null) throw new Error("Unauthorized");
 
-  const links = await ctx.db
-    .query("observerLinks")
-    .withIndex("byObserverAndPatient", (q) =>
-      q.eq("observerId", observerId).eq("patientId", targetUserId)
-    )
-    .collect();
-  if (!links.some(isActiveLink)) throw new Error("Forbidden");
+  if (!(await hasActiveObserverLink(ctx, observerId, targetUserId))) {
+    throw new Error("Forbidden");
+  }
 
   return observerId;
 }

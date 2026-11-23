@@ -157,9 +157,9 @@ describe("gateway audit", () => {
     const s = await seedDoctorAccount(t, { email: "a@x.kz" });
     let called = false;
     const r = await asSession(t, s.userId, s.sessionId).run((ctx) =>
-      runGatedMutation(ctx, "doctor", "doctor/test:fn", async () => {
+      runGatedMutation(ctx, "doctor", "doctor/test:fn", () => {
         called = true;
-        return 1;
+        return Promise.resolve(1);
       })
     );
     expect(r).toEqual({ ok: false, code: "2fa_required" });
@@ -175,7 +175,7 @@ describe("gateway audit", () => {
     const t = makeTest();
     const s = await seedDoctorAccount(t, { email: "a@x.kz", twoFactor: "valid" });
     const r = await asSession(t, s.userId, s.sessionId).run((ctx) =>
-      runGatedMutation(ctx, "doctor", "doctor/test:fn", async (g) => g.userId)
+      runGatedMutation(ctx, "doctor", "doctor/test:fn", (g) => Promise.resolve(g.userId))
     );
     expect(r).toBe(s.userId);
     const rows = await t.run((ctx) => ctx.db.query("auditEvents").collect());
