@@ -695,7 +695,7 @@ Plans:
 **Goal:** Врач клиники регистрируется, проходит ручную верификацию и входит в кабинет с двухфакторной защитой; клиника и роли заведены.
 **Requirements**: DAUTH-01, DAUTH-02, DAUTH-03, DAUTH-04
 **Depends on:** Phase 78
-**Plans:** 3/15 plans executed
+**Plans:** 6/15 plans executed
 
 Plans:
 **Wave 1**
@@ -706,9 +706,9 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 80-04-PLAN.md — единый шлюз convex/doctor/gateway.ts, аудит отказов, accessPatient, doctorGate.check
-- [ ] 80-05-PLAN.md — провайдер doctor-password, 8-значные письма verify/reset, изоляция users врача, регрессия входа пациентов (checkpoint)
-- [ ] 80-09-PLAN.md — TerenDesk: convexApi, стадии, Server Actions, proxy с CSP, общие компоненты форм
+- [x] 80-04-PLAN.md — единый шлюз convex/doctor/gateway.ts, аудит отказов, accessPatient, doctorGate.check
+- [x] 80-05-PLAN.md — провайдер doctor-password, 8-значные письма verify/reset, изоляция users врача, регрессия входа пациентов (checkpoint)
+- [x] 80-09-PLAN.md — TerenDesk: convexApi, стадии, Server Actions, proxy с CSP, общие компоненты форм
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
