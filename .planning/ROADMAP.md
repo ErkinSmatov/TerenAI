@@ -695,7 +695,7 @@ Plans:
 **Goal:** Врач клиники регистрируется, проходит ручную верификацию и входит в кабинет с двухфакторной защитой; клиника и роли заведены.
 **Requirements**: DAUTH-01, DAUTH-02, DAUTH-03, DAUTH-04
 **Depends on:** Phase 78
-**Plans:** 6/15 plans executed
+**Plans:** 9/15 plans executed
 
 Plans:
 **Wave 1**
@@ -712,9 +712,9 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 80-06-PLAN.md — TOTP: шифрование секрета, настройка, проверка с защитой от повтора и перебора
-- [ ] 80-07-PLAN.md — getMyStage, completeRegistration (pending), аудит входа/выхода, getMyProfile
-- [ ] 80-10-PLAN.md — TerenDesk: вход, регистрация, подтверждение email, сброс пароля
+- [x] 80-06-PLAN.md — TOTP: шифрование секрета, настройка, проверка с защитой от повтора и перебора
+- [x] 80-07-PLAN.md — getMyStage, completeRegistration (pending), аудит входа/выхода, getMyProfile
+- [x] 80-10-PLAN.md — TerenDesk: вход, регистрация, подтверждение email, сброс пароля
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
