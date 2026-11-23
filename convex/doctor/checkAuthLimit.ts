@@ -5,7 +5,7 @@ import logError from "@/lib/utils/logError";
 
 // Лимиты регистрации и сброса пароля врача (D-03). Не бросает исключений:
 // throw откатил бы списание лимита. Email в лог не пишется.
-const checkAuthLimit = internalMutation({
+export default internalMutation({
   args: {
     email: v.string(),
     kind: v.union(v.literal("signUp"), v.literal("reset")),
@@ -30,5 +30,3 @@ const checkAuthLimit = internalMutation({
     }
   },
 });
-
-export default checkAuthLimit;
