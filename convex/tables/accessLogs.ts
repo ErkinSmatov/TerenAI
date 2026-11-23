@@ -20,6 +20,9 @@ export const accessLogsFields = {
   patientId: v.id("users"),
   section: accessSectionValidator,
   accessedAt: v.number(),
+  // Фаза 80, D-17: канал и исход доступа. Optional: старые записи валидны.
+  channel: v.optional(v.union(v.literal("app"), v.literal("web"))),
+  outcome: v.optional(v.union(v.literal("granted"), v.literal("denied"))),
 };
 
 export const accessLogs = defineTable(accessLogsFields)

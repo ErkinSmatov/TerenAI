@@ -154,7 +154,7 @@ export function shouldNotifyRequest(lastNotifiedAt: number | undefined, now: num
 
 /** D-11, LINK-05: клиника показывается только для verified и непустой строки. */
 export function resolveDoctorBadge(
-  doctor: { status: "pending" | "verified"; clinic: string } | null,
+  doctor: { status: "pending" | "verified" | "rejected"; clinic: string } | null,
 ): { clinic: string } | null {
   if (!doctor) return null;
   if (doctor.status !== "verified") return null;
