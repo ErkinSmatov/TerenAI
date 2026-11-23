@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as ResendDoctorEmail from "../ResendDoctorEmail.js";
 import type * as ResendOTP from "../ResendOTP.js";
 import type * as TelegramOTP from "../TelegramOTP.js";
 import type * as WhatsAppOTP from "../WhatsAppOTP.js";
@@ -27,6 +28,8 @@ import type * as bloodPressure_getAllReadings from "../bloodPressure/getAllReadi
 import type * as bloodPressure_getMonthReadings from "../bloodPressure/getMonthReadings.js";
 import type * as bloodPressure_getWeekReadings from "../bloodPressure/getWeekReadings.js";
 import type * as crons from "../crons.js";
+import type * as doctor_checkAuthLimit from "../doctor/checkAuthLimit.js";
+import type * as doctor_gateway from "../doctor/gateway.js";
 import type * as doctors_createDoctor from "../doctors/createDoctor.js";
 import type * as favorites_addFavoriteFromMeal from "../favorites/addFavoriteFromMeal.js";
 import type * as favorites_favoriteSignature from "../favorites/favoriteSignature.js";
@@ -148,6 +151,7 @@ import type * as users_deleteUser from "../users/deleteUser.js";
 import type * as users_getNameStatus from "../users/getNameStatus.js";
 import type * as users_purgeUserRows from "../users/purgeUserRows.js";
 import type * as users_updateUserName from "../users/updateUserName.js";
+import type * as utils_authUserLinking from "../utils/authUserLinking.js";
 import type * as utils_backfillFoodEmbeddings from "../utils/backfillFoodEmbeddings.js";
 import type * as utils_countFoodEmbeddings from "../utils/countFoodEmbeddings.js";
 import type * as utils_importGlucoseBatch from "../utils/importGlucoseBatch.js";
@@ -178,6 +182,7 @@ import type {
  * ```
  */
 declare const fullApi: ApiFromModules<{
+  ResendDoctorEmail: typeof ResendDoctorEmail;
   ResendOTP: typeof ResendOTP;
   TelegramOTP: typeof TelegramOTP;
   WhatsAppOTP: typeof WhatsAppOTP;
@@ -197,6 +202,8 @@ declare const fullApi: ApiFromModules<{
   "bloodPressure/getMonthReadings": typeof bloodPressure_getMonthReadings;
   "bloodPressure/getWeekReadings": typeof bloodPressure_getWeekReadings;
   crons: typeof crons;
+  "doctor/checkAuthLimit": typeof doctor_checkAuthLimit;
+  "doctor/gateway": typeof doctor_gateway;
   "doctors/createDoctor": typeof doctors_createDoctor;
   "favorites/addFavoriteFromMeal": typeof favorites_addFavoriteFromMeal;
   "favorites/favoriteSignature": typeof favorites_favoriteSignature;
@@ -318,6 +325,7 @@ declare const fullApi: ApiFromModules<{
   "users/getNameStatus": typeof users_getNameStatus;
   "users/purgeUserRows": typeof users_purgeUserRows;
   "users/updateUserName": typeof users_updateUserName;
+  "utils/authUserLinking": typeof utils_authUserLinking;
   "utils/backfillFoodEmbeddings": typeof utils_backfillFoodEmbeddings;
   "utils/countFoodEmbeddings": typeof utils_countFoodEmbeddings;
   "utils/importGlucoseBatch": typeof utils_importGlucoseBatch;
