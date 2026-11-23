@@ -695,7 +695,7 @@ Plans:
 **Goal:** Врач клиники регистрируется, проходит ручную верификацию и входит в кабинет с двухфакторной защитой; клиника и роли заведены.
 **Requirements**: DAUTH-01, DAUTH-02, DAUTH-03, DAUTH-04
 **Depends on:** Phase 78
-**Plans:** 9/15 plans executed
+**Plans:** 12/15 plans executed
 
 Plans:
 **Wave 1**
@@ -718,9 +718,9 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 80-08-PLAN.md — convex/admin/*: верификация, клиники, роли, сброс 2FA, письма; деплой на dev
-- [ ] 80-11-PLAN.md — TerenDesk: данные врача, настройка TOTP с QR, ввод кода при входе
-- [ ] 80-12-PLAN.md — TerenDesk: кабинет (pending, rejected, verified), шапка со статусом и ролью
+- [x] 80-08-PLAN.md — convex/admin/*: верификация, клиники, роли, сброс 2FA, письма; деплой на dev
+- [x] 80-11-PLAN.md — TerenDesk: данные врача, настройка TOTP с QR, ввод кода при входе
+- [x] 80-12-PLAN.md — TerenDesk: кабинет (pending, rejected, verified), шапка со статусом и ролью
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
