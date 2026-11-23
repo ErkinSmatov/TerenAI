@@ -3,6 +3,7 @@ import { components } from "./_generated/api";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
 const DAY = 24 * HOUR;
+const MINUTE = HOUR / 60;
 
 export const rateLimiter = new RateLimiter(components.rateLimiter, {
   aiFeatures: {
@@ -55,6 +56,32 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
     kind: "fixed window",
     rate: 500,
     period: DAY,
+  },
+  // Фаза 80, D-03. Ключ — нормализованный email: регистрация врача.
+  doctorSignUp: {
+    kind: "fixed window",
+    rate: 5,
+    period: HOUR,
+  },
+  // Без key (один счётчик на деплоймент), как otpSendGlobal: защита от
+  // массовых регистраций врачей.
+  doctorSignUpGlobal: {
+    kind: "fixed window",
+    rate: 200,
+    period: DAY,
+  },
+  // Ключ — email: письма сброса пароля, защита чужих ящиков от спама.
+  doctorEmailSend: {
+    kind: "fixed window",
+    rate: 5,
+    period: HOUR,
+  },
+  // Ключ — userId. Расходуется только при неверном TOTP-коде; 6-я ошибка
+  // за 15 минут блокирует.
+  doctorTotpFail: {
+    kind: "fixed window",
+    rate: 5,
+    period: 15 * MINUTE,
   },
 });
 

@@ -75,7 +75,10 @@ const arr = sectionsSrc.match(/ACCESS_SECTIONS\s*=\s*\[([\s\S]*?)\]\s*as const/)
 assert.ok(arr, "lib/observers/accessLog.ts: не найден ACCESS_SECTIONS");
 const sections = [...arr[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 const table = read("convex/tables/accessLogs.ts");
-const literals = [...table.matchAll(/v\.literal\("([^"]+)"\)/g)].map((m) => m[1]);
+// Только блок accessSectionValidator: channel/outcome (Фаза 80) не разделы.
+const sectionBlock = table.match(/accessSectionValidator\s*=\s*v\.union\(([\s\S]*?)\);/);
+assert.ok(sectionBlock, "convex/tables/accessLogs.ts: не найден accessSectionValidator");
+const literals = [...sectionBlock[1].matchAll(/v\.literal\("([^"]+)"\)/g)].map((m) => m[1]);
 for (const s of sections) {
   assert.ok(literals.includes(s), `convex/tables/accessLogs.ts: нет v.literal("${s}")`);
 }

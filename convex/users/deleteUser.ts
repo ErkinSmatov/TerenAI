@@ -137,6 +137,31 @@ const deleteUser = mutation({
       await ctx.db.delete(doctor._id);
     }
 
+    // Фаза 80: 2FA-секрет, 2FA-сессии и роль платформенного админа.
+    // auditEvents НЕ удаляем: журнал безопасности хранит только id и типы
+    // событий, без персональных данных, и нужен для расследований.
+    const doctorTotpRows = await ctx.db
+      .query("doctorTotp")
+      .withIndex("byUserId", (q) => q.eq("userId", userId))
+      .collect();
+    for (const row of doctorTotpRows) {
+      await ctx.db.delete(row._id);
+    }
+    const doctorSessionRows = await ctx.db
+      .query("doctorSessions")
+      .withIndex("byUserId", (q) => q.eq("userId", userId))
+      .collect();
+    for (const row of doctorSessionRows) {
+      await ctx.db.delete(row._id);
+    }
+    const platformAdminRows = await ctx.db
+      .query("platformAdmins")
+      .withIndex("byUserId", (q) => q.eq("userId", userId))
+      .collect();
+    for (const row of platformAdminRows) {
+      await ctx.db.delete(row._id);
+    }
+
     // D-09: журнал доступа удаляется вместе с аккаунтом и пациента, и
     // наблюдателя; отложенные recalcDay для удалённого пользователя сами
     // подчищают свои строки (план 03). accessLogs чистятся по индексам
