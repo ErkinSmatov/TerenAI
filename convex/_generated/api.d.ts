@@ -160,6 +160,7 @@ import type * as tables_mealItems from "../tables/mealItems.js";
 import type * as tables_meals from "../tables/meals.js";
 import type * as tables_movementData from "../tables/movementData.js";
 import type * as tables_observerLinks from "../tables/observerLinks.js";
+import type * as tables_phoneConnections from "../tables/phoneConnections.js";
 import type * as tables_platformAdmins from "../tables/platformAdmins.js";
 import type * as tables_profiles from "../tables/profiles.js";
 import type * as tables_pushTokens from "../tables/pushTokens.js";
@@ -356,6 +357,7 @@ declare const fullApi: ApiFromModules<{
   "tables/meals": typeof tables_meals;
   "tables/movementData": typeof tables_movementData;
   "tables/observerLinks": typeof tables_observerLinks;
+  "tables/phoneConnections": typeof tables_phoneConnections;
   "tables/platformAdmins": typeof tables_platformAdmins;
   "tables/profiles": typeof tables_profiles;
   "tables/pushTokens": typeof tables_pushTokens;
