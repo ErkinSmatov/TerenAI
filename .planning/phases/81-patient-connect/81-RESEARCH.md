@@ -347,7 +347,7 @@ if (args.type === "verification" && args.profile.phoneVerified && typeof phone =
 **What goes wrong:** исключение в `createOrUpdateUser` блокирует вход.
 **How to avoid:** только индексное чтение + `scheduler.runAfter`; тяжёлая работа в `claimByPhone`; не бросать, логировать `logError`.
 
-### Pitfall 4: Statичные проверки блокируют структуру
+### Pitfall 4: Статические проверки блокируют структуру
 **What goes wrong:** `check:doctorGate` падает (R2: файл в `doctor/**` без `export default <builder>`; R3: аргумент `userId: v.`; R6: упоминание таблицы журнала + `ctx.db.patch`), `observerGate.check` падает после рефакторинга `redeemCode`.
 **How to avoid:** структура из «Recommended Project Structure»; запускать оба скрипта после каждой задачи.
 
