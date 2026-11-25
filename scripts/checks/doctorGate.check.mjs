@@ -111,6 +111,26 @@ for (const { path, dir, code } of files) {
   // R8: секреты и URI не логируются.
   assert.ok(!/console\.log/.test(code), `R8 ${path}: console.log запрещён`);
   assert.ok(!code.includes("otpauth://"), `R8 ${path}: otpauth:// не должен встречаться в коде функций`);
+
+  // R9 (Фаза 81, INVITE-05, T-78-19): функции подключения пациента врачом.
+  if (path.startsWith("convex/doctor/connect/")) {
+    // (a) лимитеры вызываются без throws, ok проверяется вручную.
+    assert.ok(!/throws:\s*true/.test(code), `R9 ${path}: throws: true запрещён, проверяйте ok вручную`);
+    // (b) после rateLimiter.limit( нет throw: исключение откатит записи лимитера и attempts.
+    const lim = code.indexOf("rateLimiter.limit(");
+    if (lim !== -1) {
+      assert.ok(!/\bthrow\b/.test(code.slice(lim)), `R9 ${path}: throw после rateLimiter.limit( откатит списание лимита`);
+    }
+    // (c) запись status "active" в базу запрещена (согласие пациента обязательно).
+    assert.ok(
+      !/\b(insert|patch|replace|patchPairLinks)\([^)]*status:\s*"active"/s.test(code),
+      `R9 ${path}: запись status "active" через insert/patch/replace/patchPairLinks запрещена`
+    );
+    assert.ok(
+      !/\b(?:const|let|var)\s+\w+\s*(?::[^=]+)?=\s*\{[^}]*status:\s*"active"\s*[,}]/s.test(code),
+      `R9 ${path}: объект со status "active" в переменной запрещён (обход insert/patch)`
+    );
+  }
 }
 
 console.log("doctorGate: OK");
