@@ -24,4 +24,12 @@ crons.interval(
   internal.observers.expirePendingLinks.default
 );
 
+// Сроки подключений по номеру: неподтверждённая строка 1 сутки, ожидание
+// установки 30 дней от подтверждения, показ «Истекло» 7 дней (D-08, R-3).
+crons.interval(
+  "expire phone connections",
+  { hours: 1 },
+  internal.connect.expirePhoneConnections.default
+);
+
 export default crons;
