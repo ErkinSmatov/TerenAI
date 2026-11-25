@@ -749,7 +749,7 @@ Plans:
 **Goal:** Врач подключает пациента к наблюдению без ссылок и QR: по номеру телефона (пациент диктует врачу WhatsApp-код, затем подтверждает наблюдение в приложении) или по коду пациента из приложения.
 **Requirements**: INVITE-01, INVITE-02, INVITE-03, INVITE-04, INVITE-05
 **Depends on:** Phase 78, Phase 80
-**Plans:** 0/TBD
+**Plans:** 13 plans
 
 **Success Criteria** (what must be TRUE):
 
@@ -758,6 +758,21 @@ Plans:
 3. Врач может подключить уже зарегистрированного пациента по его коду из приложения (код фазы 78), результат тот же: связь `pending`
 4. Врач видит список неподтверждённых подключений (номер с маской, статус, срок) и может отменить подключение; номер удаляется при активации или истечении
 5. Согласие пациента остаётся явным: без подтверждения в приложении доступ не открывается; отправка WhatsApp-кодов ограничена 20 новыми номерами в сутки на врача
+
+Plans:
+- [ ] 81-01-PLAN.md — Wave 0: характеризационные тесты redeemCode, фикстуры пациентов, normalizePhone/phoneMask
+- [ ] 81-02-PLAN.md — таблица phoneConnections, литералы аудита, лимитеры connect*, правило R9 doctorGate
+- [ ] 81-03-PLAN.md — вынос ядра requestObservation из redeemCode, observerGate под новую структуру
+- [ ] 81-04-PLAN.md — сторона пациента: push OBS-02, ФИО врача вместо «Гость», текст «предлагает наблюдать»
+- [ ] 81-05-PLAN.md — путь А, отправка: Twilio-хелпер, issueCode/sendCode/applySendResult, startPhone, getConnection
+- [ ] 81-06-PLAN.md — путь Б redeemPatientCode через шлюз, listPending и cancel
+- [ ] 81-07-PLAN.md — путь А, подтверждение: confirmPhone (хеш, 5 попыток), findPatientByPhone, convertConnection
+- [ ] 81-08-PLAN.md — сопоставление при входе: claimByPhone и хук в createOrUpdateUser
+- [ ] 81-09-PLAN.md — жизненный цикл строк: очистка при ответе/отмене/истечении, cron 30 дней
+- [ ] 81-10-PLAN.md — сквозные тесты безопасности: шлюз, согласие, отсутствие номера и кодов
+- [ ] 81-11-PLAN.md — TerenDesk: api.connect, манифест, тексты ошибок, Server Actions
+- [ ] 81-12-PLAN.md — TerenDesk: раздел «Пациенты», мастер подключения, список, навигация
+- [ ] 81-13-PLAN.md — полный прогон, деплой на dev, ручной UAT (WhatsApp, вход, push, путь Б)
 
 ### Phase 82: TerenDesk: список пациентов и карточка пациента
 
