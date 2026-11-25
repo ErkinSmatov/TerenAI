@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: milestone
-status: ready_to_plan
-stopped_at: Phase 80 complete (17/17), prod и шаги 4/8/10 e2e отложены — ready to discuss Phase 81
-last_updated: 2026-11-25T20:12:09.047Z
+status: Ready to discuss
+stopped_at: "Phase 81 context gathered (скоуп переписан: телефон + код)"
+last_updated: "2026-11-25T20:45:54.478Z"
 progress:
   total_phases: 26
-  completed_phases: 12
-  total_plans: 138
+  completed_phases: 13
+  total_plans: 140
   completed_plans: 135
-  percent: 46
+  percent: 50
 ---
 
 # Project State
@@ -166,6 +166,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-23T14:00:15.431Z
-Stopped at: Phase 80 UI-SPEC approved
-Resume file: None
+Last session: 2026-11-25T20:45:54.465Z
+Stopped at: Phase 81 context gathered (скоуп переписан: телефон + код)
+Resume file: .planning/phases/81-patient-connect/81-CONTEXT.md
