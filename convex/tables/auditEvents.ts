@@ -20,7 +20,13 @@ export const auditEventValidator = v.union(
   v.literal("clinic_created"),
   v.literal("clinic_linked"),
   v.literal("role_changed"),
-  v.literal("platform_admin_created")
+  v.literal("platform_admin_created"),
+  // Фаза 81, D-12: подключение пациента по номеру. Номер и код не пишутся.
+  v.literal("connect_code_requested"),
+  v.literal("connect_phone_confirmed"),
+  v.literal("connect_link_created"),
+  v.literal("connect_cancelled"),
+  v.literal("connect_matched")
 );
 
 // Строго заданный объект: свободных полей для данных нет.
