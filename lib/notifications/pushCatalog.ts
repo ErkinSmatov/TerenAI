@@ -12,7 +12,7 @@ export type ScheduledPushId =
   | "RET-02"
   | "RET-03";
 
-export type PushId = ScheduledPushId | "OBS-01";
+export type PushId = ScheduledPushId | "OBS-01" | "OBS-02";
 
 export const PUSH_CATALOG: Record<
   PushId,
@@ -63,13 +63,23 @@ export const PUSH_CATALOG: Record<
     url: "/app",
   },
   // Класс A — транзакционный: не входит в лимит C/D и в тумблеры напоминаний.
-  // Отправляется из convex/observers/redeemCode.ts. Имя наблюдателя в текст
+  // Отправляется из convex/observers/utils/requestObservation.ts. Имя наблюдателя в текст
   // не подставляется (экран блокировки, медицинский контекст).
   "OBS-01": {
     pushClass: "A",
     title: "Запрос на наблюдение",
     texts: [
       "Кто-то хочет наблюдать за вашими данными. Откройте приложение, чтобы ответить 🔔",
+    ],
+    url: "/app/(tabs)/maps",
+  },
+  // Тот же запрос, но от verified-врача (D-13). Имя врача и клиника в текст
+  // не подставляются (экран блокировки, медицинский контекст).
+  "OBS-02": {
+    pushClass: "A",
+    title: "Врач предлагает наблюдать",
+    texts: [
+      "Врач просит разрешения наблюдать за вашими данными. Откройте приложение, чтобы ответить 🔔",
     ],
     url: "/app/(tabs)/maps",
   },

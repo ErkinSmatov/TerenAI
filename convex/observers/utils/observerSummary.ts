@@ -32,12 +32,6 @@ export async function resolveObserverSummary(
   if (!observer) return null;
 
   const mask = options.maskContacts === true;
-  const displayName =
-    [
-      observer.name,
-      observer.email && (mask ? maskEmail(observer.email) : observer.email),
-      observer.phone && (mask ? maskPhone(observer.phone) : observer.phone),
-    ].find((value): value is string => Boolean(value)) ?? "Гость";
 
   const doctorRow = await ctx.db
     .query("doctors")
@@ -47,6 +41,17 @@ export async function resolveObserverSummary(
   const doctor = resolveDoctorBadge(
     doctorRow ? { status: doctorRow.status, clinic: doctorRow.clinic } : null
   );
+  // У web-врача (Фаза 80) строка users пуста: имя берём из doctors.fullName,
+  // но только для verified, иначе pending/rejected-врач имя не раскрывает.
+  const doctorName = doctor ? doctorRow?.fullName.trim() : undefined;
+
+  const displayName =
+    [
+      observer.name,
+      doctorName,
+      observer.email && (mask ? maskEmail(observer.email) : observer.email),
+      observer.phone && (mask ? maskPhone(observer.phone) : observer.phone),
+    ].find((value): value is string => Boolean(value)) ?? "Гость";
 
   return { displayName, doctor };
 }
