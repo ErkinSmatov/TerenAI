@@ -38,6 +38,7 @@ import type * as bloodPressure_deleteReading from "../bloodPressure/deleteReadin
 import type * as bloodPressure_getAllReadings from "../bloodPressure/getAllReadings.js";
 import type * as bloodPressure_getMonthReadings from "../bloodPressure/getMonthReadings.js";
 import type * as bloodPressure_getWeekReadings from "../bloodPressure/getWeekReadings.js";
+import type * as connect_utils_codeHash from "../connect/utils/codeHash.js";
 import type * as crons from "../crons.js";
 import type * as doctor_auth_beginTotpEnrollment from "../doctor/auth/beginTotpEnrollment.js";
 import type * as doctor_auth_completeRegistration from "../doctor/auth/completeRegistration.js";
@@ -47,6 +48,11 @@ import type * as doctor_auth_recordSessionStart from "../doctor/auth/recordSessi
 import type * as doctor_auth_recordSignOut from "../doctor/auth/recordSignOut.js";
 import type * as doctor_auth_verifyTotp from "../doctor/auth/verifyTotp.js";
 import type * as doctor_checkAuthLimit from "../doctor/checkAuthLimit.js";
+import type * as doctor_connect_applySendResult from "../doctor/connect/applySendResult.js";
+import type * as doctor_connect_getConnection from "../doctor/connect/getConnection.js";
+import type * as doctor_connect_issueCode from "../doctor/connect/issueCode.js";
+import type * as doctor_connect_sendCode from "../doctor/connect/sendCode.js";
+import type * as doctor_connect_startPhone from "../doctor/connect/startPhone.js";
 import type * as doctor_gateway from "../doctor/gateway.js";
 import type * as doctor_profile_getMyProfile from "../doctor/profile/getMyProfile.js";
 import type * as doctors_createDoctor from "../doctors/createDoctor.js";
@@ -133,6 +139,7 @@ import type * as observers_respondToRequest from "../observers/respondToRequest.
 import type * as observers_revokeLink from "../observers/revokeLink.js";
 import type * as observers_utils_observerSummary from "../observers/utils/observerSummary.js";
 import type * as observers_utils_pairLinks from "../observers/utils/pairLinks.js";
+import type * as observers_utils_requestObservation from "../observers/utils/requestObservation.js";
 import type * as observers_utils_thresholds from "../observers/utils/thresholds.js";
 import type * as profiles_completeOnboarding from "../profiles/completeOnboarding.js";
 import type * as profiles_getProfile from "../profiles/getProfile.js";
@@ -188,6 +195,7 @@ import type * as utils_streakDays from "../utils/streakDays.js";
 import type * as utils_totp from "../utils/totp.js";
 import type * as utils_totpAttempt from "../utils/totpAttempt.js";
 import type * as utils_totpCrypto from "../utils/totpCrypto.js";
+import type * as utils_twilioWhatsApp from "../utils/twilioWhatsApp.js";
 import type * as weights_getHistory from "../weights/getHistory.js";
 
 import type {
@@ -235,6 +243,7 @@ declare const fullApi: ApiFromModules<{
   "bloodPressure/getAllReadings": typeof bloodPressure_getAllReadings;
   "bloodPressure/getMonthReadings": typeof bloodPressure_getMonthReadings;
   "bloodPressure/getWeekReadings": typeof bloodPressure_getWeekReadings;
+  "connect/utils/codeHash": typeof connect_utils_codeHash;
   crons: typeof crons;
   "doctor/auth/beginTotpEnrollment": typeof doctor_auth_beginTotpEnrollment;
   "doctor/auth/completeRegistration": typeof doctor_auth_completeRegistration;
@@ -244,6 +253,11 @@ declare const fullApi: ApiFromModules<{
   "doctor/auth/recordSignOut": typeof doctor_auth_recordSignOut;
   "doctor/auth/verifyTotp": typeof doctor_auth_verifyTotp;
   "doctor/checkAuthLimit": typeof doctor_checkAuthLimit;
+  "doctor/connect/applySendResult": typeof doctor_connect_applySendResult;
+  "doctor/connect/getConnection": typeof doctor_connect_getConnection;
+  "doctor/connect/issueCode": typeof doctor_connect_issueCode;
+  "doctor/connect/sendCode": typeof doctor_connect_sendCode;
+  "doctor/connect/startPhone": typeof doctor_connect_startPhone;
   "doctor/gateway": typeof doctor_gateway;
   "doctor/profile/getMyProfile": typeof doctor_profile_getMyProfile;
   "doctors/createDoctor": typeof doctors_createDoctor;
@@ -330,6 +344,7 @@ declare const fullApi: ApiFromModules<{
   "observers/revokeLink": typeof observers_revokeLink;
   "observers/utils/observerSummary": typeof observers_utils_observerSummary;
   "observers/utils/pairLinks": typeof observers_utils_pairLinks;
+  "observers/utils/requestObservation": typeof observers_utils_requestObservation;
   "observers/utils/thresholds": typeof observers_utils_thresholds;
   "profiles/completeOnboarding": typeof profiles_completeOnboarding;
   "profiles/getProfile": typeof profiles_getProfile;
@@ -385,6 +400,7 @@ declare const fullApi: ApiFromModules<{
   "utils/totp": typeof utils_totp;
   "utils/totpAttempt": typeof utils_totpAttempt;
   "utils/totpCrypto": typeof utils_totpCrypto;
+  "utils/twilioWhatsApp": typeof utils_twilioWhatsApp;
   "weights/getHistory": typeof weights_getHistory;
 }>;
 declare const fullApiWithMounts: typeof fullApi;
