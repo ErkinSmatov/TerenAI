@@ -5,6 +5,7 @@ import {
   isPendingExpired,
   normalizeLinkStatus,
   pickEffectiveLink,
+  resolveDoctorBadge,
   resolveTransition,
   shouldNotifyRequest,
 } from "@/lib/observers/linkStatus";
@@ -45,13 +46,22 @@ export async function notifyPatient(
     now: number;
   }
 ): Promise<void> {
-  const { patientId, linkId, lastNotifiedAt, now } = args;
+  const { observerId, patientId, linkId, lastNotifiedAt, now } = args;
   if (!shouldNotifyRequest(lastNotifiedAt, now)) return;
   const tokenRows = await ctx.db
     .query("pushTokens")
     .withIndex("byUserId", (q) => q.eq("userId", patientId))
     .collect();
-  const entry = PUSH_CATALOG["OBS-01"];
+  // D-13: для verified-врача отдельный текст OBS-02, для остальных OBS-01.
+  const doctorRow = await ctx.db
+    .query("doctors")
+    .withIndex("byUserId", (q) => q.eq("userId", observerId))
+    .first();
+  const isDoctor =
+    resolveDoctorBadge(
+      doctorRow ? { status: doctorRow.status, clinic: doctorRow.clinic } : null
+    ) !== null;
+  const entry = PUSH_CATALOG[isDoctor ? "OBS-02" : "OBS-01"];
   const messages = pickLatestTokenRows(tokenRows)
     .keep.filter((token) => !isQuietHours(now, token.timezoneOffsetMinutes))
     .map((token) => ({
