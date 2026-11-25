@@ -10,6 +10,8 @@ export default adminMutation({
     const doctor = await ctx.db.get(args.doctorId);
     if (doctor === null) return { ok: false as const, code: "not_found" as const };
     if (doctor.origin !== "web") return { ok: false as const, code: "not_web_doctor" as const };
+    // WR-03: повторный отказ ничего не пишет и не шлёт письмо.
+    if (doctor.status === "rejected") return { ok: true as const, code: "no_change" as const };
     await ctx.db.patch(doctor._id, { status: "rejected", rejectedAt: Date.now() });
     await writeAudit(ctx, {
       event: "doctor_rejected",

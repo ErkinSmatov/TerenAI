@@ -261,8 +261,63 @@ describe("clinic", () => {
     expect(left.totp).toHaveLength(0);
     // осталась только сессия админа
     expect(left.sessions.every((s) => s.userId !== d.userId)).toBe(true);
-    expect((await q(d.as, doctorApi.auth.getMyStage.default)).stage).toBe("needs_totp_setup");
     expect((await audits(t)).filter((e) => e.event === "totp_reset")).toHaveLength(1);
+  });
+
+  test("resetTotp (CR-01): открытая сессия отозвана, перенастроить 2FA нельзя", async () => {
+    const { t, asAdmin } = await setup();
+    const d = await seedTarget(t, { twoFactor: "valid" });
+    await t.run(async (ctx) => {
+      await ctx.db.insert("authRefreshTokens", {
+        sessionId: d.sessionId,
+        expirationTime: Date.now() + 100000,
+      });
+      await ctx.db.insert("doctorTotp", {
+        userId: d.userId,
+        secretCipher: "x",
+        iv: "y",
+        confirmedAt: Date.now(),
+        createdAt: Date.now(),
+      });
+    });
+    expect(await m(asAdmin, api.resetTotp.default, { doctorId: d.doctorId })).toEqual({ ok: true });
+    const left = await t.run(async (ctx) => ({
+      sessions: (await ctx.db.query("authSessions").collect()).filter((s) => s.userId === d.userId),
+      tokens: (await ctx.db.query("authRefreshTokens").collect()).filter(
+        (r) => r.sessionId === d.sessionId
+      ),
+    }));
+    expect(left.sessions).toHaveLength(0);
+    expect(left.tokens).toHaveLength(0);
+    // Старая сессия больше не проходит гейт authed.
+    expect(await q(d.as, doctorApi.auth.getMyStage.default)).toEqual({
+      ok: false,
+      code: "unauthenticated",
+    });
+    expect(await m(d.as, doctorApi.auth.beginTotpEnrollment.default)).toMatchObject({ ok: false });
+    // Сессия админа не затронута.
+    expect((await q(asAdmin, api.listDoctors.default, { status: "pending" })).ok).toBe(true);
+  });
+
+  test("verifyDoctor и rejectDoctor (WR-03): повтор без записи, письма и аудита", async () => {
+    const { t, asAdmin } = await setup();
+    const d = await seedTarget(t, { doctorStatus: "verified", withClinic: true });
+    const before = (await doctorRow(t, d.doctorId)) as Any;
+    expect(await m(asAdmin, api.verifyDoctor.default, { doctorId: d.doctorId })).toEqual({
+      ok: true,
+      code: "no_change",
+    });
+    expect(await doctorRow(t, d.doctorId)).toEqual(before);
+    expect((await audits(t)).filter((e) => e.event === "doctor_verified")).toHaveLength(0);
+    expect(await scheduled(t)).toHaveLength(0);
+
+    const r = await seedTarget(t, { email: "rej@x.kz", doctorStatus: "rejected" });
+    expect(await m(asAdmin, api.rejectDoctor.default, { doctorId: r.doctorId })).toEqual({
+      ok: true,
+      code: "no_change",
+    });
+    expect((await audits(t)).filter((e) => e.event === "doctor_rejected")).toHaveLength(0);
+    expect(await scheduled(t)).toHaveLength(0);
   });
 
   test("не-админ на мутациях: not_admin, access_denied, данные не изменены", async () => {

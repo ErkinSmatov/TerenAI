@@ -10,6 +10,8 @@ export default adminMutation({
     const doctor = await ctx.db.get(args.doctorId);
     if (doctor === null) return { ok: false as const, code: "not_found" as const };
     if (doctor.origin !== "web") return { ok: false as const, code: "not_web_doctor" as const };
+    // WR-03: повторное подтверждение ничего не пишет и не шлёт письмо.
+    if (doctor.status === "verified") return { ok: true as const, code: "no_change" as const };
     const clinic = doctor.clinicId ? await ctx.db.get(doctor.clinicId) : null;
     if (clinic === null || !doctor.clinicRole) {
       return { ok: false as const, code: "clinic_required" as const };
