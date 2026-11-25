@@ -10,6 +10,7 @@ import {
   type LinkStatus,
 } from "@/lib/observers/linkStatus";
 import { loadPairLinks, patchPairLinks } from "./utils/pairLinks";
+import { closeConnectionsForLinks } from "../connect/utils/lifecycle";
 
 const respondToRequest = mutation({
   args: {
@@ -38,6 +39,7 @@ const respondToRequest = mutation({
         isPendingExpired(effective.requestedAt ?? effective._creationTime, now)
       ) {
         await patchPairLinks(ctx, pairLinks, { status: "expired" }, "pending");
+        await closeConnectionsForLinks(ctx, pairLinks.map((l) => l._id), "expired", now);
         return { status: "expired" as const };
       }
 
@@ -55,6 +57,7 @@ const respondToRequest = mutation({
       } else {
         await patchPairLinks(ctx, pairLinks, { status: "declined", respondedAt: now }, "pending");
       }
+      await closeConnectionsForLinks(ctx, pairLinks.map((l) => l._id), "resolved", now);
       return { status: result.next };
     } catch (error) {
       logError("respondToRequest error", error);

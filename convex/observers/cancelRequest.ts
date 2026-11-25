@@ -8,6 +8,7 @@ import {
   resolveTransition,
 } from "@/lib/observers/linkStatus";
 import { loadPairLinks, patchPairLinks } from "./utils/pairLinks";
+import { closeConnectionsForLinks } from "../connect/utils/lifecycle";
 
 // D-07: наблюдатель отменяет свой запрос в любой момент до ответа пациента.
 const cancelRequest = mutation({
@@ -40,6 +41,7 @@ const cancelRequest = mutation({
           endedBy: "observer",
           respondedAt: now,
         }, "pending");
+        await closeConnectionsForLinks(ctx, pairLinks.map((l) => l._id), "resolved", now);
       }
       return null;
     } catch (error) {
