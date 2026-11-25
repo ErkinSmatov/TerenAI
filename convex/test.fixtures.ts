@@ -1,4 +1,5 @@
 import type { Id } from "./_generated/dataModel";
+import { profilesConfig } from "../config/profilesConfig";
 import type { makeTest } from "./test.setup";
 
 type T = ReturnType<typeof makeTest>;
@@ -98,6 +99,68 @@ export async function seedPatientLink(
       ...(status === "active" ? { confirmedAt: now } : {}),
     });
     return { patientId };
+  });
+}
+
+// Наблюдатель из приложения: пользователь с сессией, без телефона и профиля.
+export async function seedAppUser(
+  t: T
+): Promise<{ userId: Id<"users">; sessionId: Id<"authSessions"> }> {
+  return await t.run(async (ctx) => {
+    const userId = await ctx.db.insert("users", {});
+    const sessionId = await ctx.db.insert("authSessions", {
+      userId,
+      expirationTime: Date.now() + 30 * DAY,
+    });
+    return { userId, sessionId };
+  });
+}
+
+export type SeedPhonePatientOpts = {
+  verified: boolean;
+  provider?: "whatsapp-otp" | "telegram-otp";
+  observerCode?: string;
+  pushToken?: boolean;
+};
+
+// Пациент, вошедший по телефону. verified = true: телефон подтверждён OTP
+// (users.phoneVerificationTime и authAccounts.phoneVerified выставлены).
+export async function seedPhonePatient(
+  t: T,
+  phone: string,
+  opts: SeedPhonePatientOpts
+): Promise<{ userId: Id<"users">; sessionId: Id<"authSessions"> }> {
+  return await t.run(async (ctx) => {
+    const now = Date.now();
+    const userId = await ctx.db.insert("users", {
+      phone,
+      ...(opts.verified ? { phoneVerificationTime: now } : {}),
+    });
+    await ctx.db.insert("authAccounts", {
+      userId,
+      provider: opts.provider ?? "whatsapp-otp",
+      providerAccountId: phone,
+      ...(opts.verified ? { phoneVerified: phone } : {}),
+    });
+    await ctx.db.insert("profiles", {
+      userId,
+      ...profilesConfig.defaultValues,
+      ...(opts.observerCode ? { observerCode: opts.observerCode } : {}),
+    });
+    if (opts.pushToken) {
+      await ctx.db.insert("pushTokens", {
+        userId,
+        expoPushToken: "ExponentPushToken[test]",
+        platform: "ios",
+        timezoneOffsetMinutes: 0,
+        updatedAt: now,
+      });
+    }
+    const sessionId = await ctx.db.insert("authSessions", {
+      userId,
+      expirationTime: now + 30 * DAY,
+    });
+    return { userId, sessionId };
   });
 }
 
