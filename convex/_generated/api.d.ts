@@ -38,9 +38,13 @@ import type * as bloodPressure_deleteReading from "../bloodPressure/deleteReadin
 import type * as bloodPressure_getAllReadings from "../bloodPressure/getAllReadings.js";
 import type * as bloodPressure_getMonthReadings from "../bloodPressure/getMonthReadings.js";
 import type * as bloodPressure_getWeekReadings from "../bloodPressure/getWeekReadings.js";
+import type * as connect_claimByPhone from "../connect/claimByPhone.js";
+import type * as connect_expirePhoneConnections from "../connect/expirePhoneConnections.js";
+import type * as connect_utils_claimHook from "../connect/utils/claimHook.js";
 import type * as connect_utils_codeHash from "../connect/utils/codeHash.js";
 import type * as connect_utils_convertConnection from "../connect/utils/convertConnection.js";
 import type * as connect_utils_findPatientByPhone from "../connect/utils/findPatientByPhone.js";
+import type * as connect_utils_lifecycle from "../connect/utils/lifecycle.js";
 import type * as crons from "../crons.js";
 import type * as doctor_auth_beginTotpEnrollment from "../doctor/auth/beginTotpEnrollment.js";
 import type * as doctor_auth_completeRegistration from "../doctor/auth/completeRegistration.js";
@@ -249,9 +253,13 @@ declare const fullApi: ApiFromModules<{
   "bloodPressure/getAllReadings": typeof bloodPressure_getAllReadings;
   "bloodPressure/getMonthReadings": typeof bloodPressure_getMonthReadings;
   "bloodPressure/getWeekReadings": typeof bloodPressure_getWeekReadings;
+  "connect/claimByPhone": typeof connect_claimByPhone;
+  "connect/expirePhoneConnections": typeof connect_expirePhoneConnections;
+  "connect/utils/claimHook": typeof connect_utils_claimHook;
   "connect/utils/codeHash": typeof connect_utils_codeHash;
   "connect/utils/convertConnection": typeof connect_utils_convertConnection;
   "connect/utils/findPatientByPhone": typeof connect_utils_findPatientByPhone;
+  "connect/utils/lifecycle": typeof connect_utils_lifecycle;
   crons: typeof crons;
   "doctor/auth/beginTotpEnrollment": typeof doctor_auth_beginTotpEnrollment;
   "doctor/auth/completeRegistration": typeof doctor_auth_completeRegistration;
