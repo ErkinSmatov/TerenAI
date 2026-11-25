@@ -53,7 +53,9 @@ export default function IncomingRequestCard({
         </View>
         <View style={styles.textContainer}>
           <Text size="16" weight="600">
-            {`${displayName} хочет наблюдать за вами`}
+            {doctorClinic !== null
+              ? `${displayName} предлагает наблюдать за вашими данными`
+              : `${displayName} хочет наблюдать за вами`}
           </Text>
           {doctorClinic ? (
             <Text size="12" color={getColor("primary", undefined, theme)}>
