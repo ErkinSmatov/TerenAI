@@ -4,6 +4,7 @@ import { ConvexError } from "convex/values";
 import logError from "../lib/utils/logError";
 import tryCatch from "../lib/utils/tryCatch";
 import { rateLimiter } from "./rateLimit";
+import { getOtpLength } from "../lib/auth/otpLength";
 import generateNumericToken from "./utils/otp";
 import {
   classifyTwilioError,
@@ -24,7 +25,7 @@ export const WhatsAppOTP = Phone({
   id: "whatsapp-otp",
   maxAge: 60 * 15, // 15 minutes
   generateVerificationToken() {
-    return Promise.resolve(generateNumericToken(4));
+    return Promise.resolve(generateNumericToken(getOtpLength("whatsapp-otp")));
   },
   async sendVerificationRequest({ identifier: phone, token }, ctx) {
     const { ok } = await rateLimiter.limit(ctx, "otpSend", { key: phone });

@@ -21,6 +21,7 @@ import {
   getOtpErrorMessage,
   type PhoneOtpProvider,
 } from "@/lib/auth/otpErrorMessage";
+import { getOtpLength } from "@/lib/auth/otpLength";
 import { useAuthContext } from "@/context/AuthContext";
 import { ScreenMain, ScreenMainTitle } from "@/components/ui/screen/ScreenMain";
 import {
@@ -71,6 +72,7 @@ export default function ConfirmPhoneScreen() {
   const [completionFailed, setCompletionFailed] = useState(false);
   const [completionAttempt, setCompletionAttempt] = useState(0);
 
+  const otpLength = getOtpLength(provider);
   const channelName = channelNames[provider] ?? "мессенджер";
 
   // Ревьюер App Store: входим сразу, без ввода кода.
@@ -90,7 +92,7 @@ export default function ConfirmPhoneScreen() {
   }, [provider, phone, signIn]);
 
   const handleSubmit = async (code: string) => {
-    if (code.length !== 4) {
+    if (code.length !== otpLength) {
       inputRef.current?.flashError();
       return;
     }
@@ -202,6 +204,7 @@ export default function ConfirmPhoneScreen() {
 
           <OTPInput
             ref={inputRef}
+            length={otpLength}
             onFilled={(code) => void handleSubmit(code)}
             autoFocus
           />
