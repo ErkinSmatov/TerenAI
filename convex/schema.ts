@@ -17,6 +17,7 @@ import { meals } from "./tables/meals";
 import { mealItems } from "./tables/mealItems";
 import { movementData } from "./tables/movementData";
 import { observerLinks } from "./tables/observerLinks";
+import { phoneConnections } from "./tables/phoneConnections";
 import { platformAdmins } from "./tables/platformAdmins";
 import { profiles } from "./tables/profiles";
 import { pushTokens } from "./tables/pushTokens";
@@ -41,6 +42,7 @@ export default defineSchema({
   mealItems,
   movementData,
   observerLinks,
+  phoneConnections,
   platformAdmins,
   profiles,
   pushTokens,

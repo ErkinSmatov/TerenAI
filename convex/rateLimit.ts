@@ -83,6 +83,34 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
     rate: 5,
     period: 15 * MINUTE,
   },
+  // Фаза 81, R-2: лимиты врачебных WhatsApp-кодов отделены от otpSend и
+  // otpSendGlobal, чтобы врачи не расходовали бюджет входа пациентов.
+  // Ключ — doctorUserId; списывается только для новой пары (врач, номер).
+  connectNewNumbers: {
+    kind: "fixed window",
+    rate: 20,
+    period: DAY,
+  },
+  // Ключ — phoneLimiterKey(e164) (SHA-256 hex от `connect:${e164}`,
+  // convex/connect/utils/codeHash.ts), НЕ сам номер: строки компонента
+  // rate-limiter не удаляются автоматически, номер остался бы в них навсегда (PII).
+  connectPhoneSend: {
+    kind: "fixed window",
+    rate: 3,
+    period: HOUR,
+  },
+  // Без key (один счётчик на деплоймент): потолок врачебных отправок.
+  connectGlobal: {
+    kind: "fixed window",
+    rate: 200,
+    period: DAY,
+  },
+  // Ключ — doctorUserId: вводы кода подтверждения номера.
+  connectCodeAttempt: {
+    kind: "fixed window",
+    rate: 30,
+    period: HOUR,
+  },
 });
 
 export const { getRateLimit: getAiFeaturesRateLimit, getServerTime } =
