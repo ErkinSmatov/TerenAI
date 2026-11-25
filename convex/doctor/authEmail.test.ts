@@ -8,9 +8,9 @@ describe("doctorPassword: нормализация email", () => {
     test(`${flow}: аккаунт ищется по trim и lower-case`, async () => {
       const calls: unknown[] = [];
       const ctx = {
-        runMutation: vi.fn(async (_ref: unknown, arg: unknown) => {
+        runMutation: vi.fn((_ref: unknown, arg: unknown) => {
           calls.push(arg);
-          return { ok: true };
+          return Promise.resolve({ ok: true });
         }),
         runQuery: vi.fn(),
         runAction: vi.fn(),
@@ -18,7 +18,7 @@ describe("doctorPassword: нормализация email", () => {
         storage: {},
       };
       await doctorPassword
-        .authorize!({ flow, email: "  Doctor@Mail.COM ", password: "x".repeat(12) }, ctx as never)
+        .authorize({ flow, email: "  Doctor@Mail.COM ", password: "x".repeat(12) }, ctx as never)
         .catch(() => undefined);
       const serialized = JSON.stringify(calls);
       expect(serialized).toContain("doctor@mail.com");
