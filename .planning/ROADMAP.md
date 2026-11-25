@@ -749,7 +749,7 @@ Plans:
 **Goal:** Врач подключает пациента к наблюдению без ссылок и QR: по номеру телефона (пациент диктует врачу WhatsApp-код, затем подтверждает наблюдение в приложении) или по коду пациента из приложения.
 **Requirements**: INVITE-01, INVITE-02, INVITE-03, INVITE-04, INVITE-05
 **Depends on:** Phase 78, Phase 80
-**Plans:** 2/13 plans executed
+**Plans:** 4/13 plans executed
 
 **Success Criteria** (what must be TRUE):
 
@@ -762,9 +762,9 @@ Plans:
 Plans:
 - [x] 81-01-PLAN.md — Wave 0: характеризационные тесты redeemCode, фикстуры пациентов, normalizePhone/phoneMask
 - [x] 81-02-PLAN.md — таблица phoneConnections, литералы аудита, лимитеры connect*, правило R9 doctorGate
-- [ ] 81-03-PLAN.md — вынос ядра requestObservation из redeemCode, observerGate под новую структуру
+- [x] 81-03-PLAN.md — вынос ядра requestObservation из redeemCode, observerGate под новую структуру
 - [ ] 81-04-PLAN.md — сторона пациента: push OBS-02, ФИО врача вместо «Гость», текст «предлагает наблюдать»
-- [ ] 81-05-PLAN.md — путь А, отправка: Twilio-хелпер, issueCode/sendCode/applySendResult, startPhone, getConnection
+- [x] 81-05-PLAN.md — путь А, отправка: Twilio-хелпер, issueCode/sendCode/applySendResult, startPhone, getConnection
 - [ ] 81-06-PLAN.md — путь Б redeemPatientCode через шлюз, listPending и cancel
 - [ ] 81-07-PLAN.md — путь А, подтверждение: confirmPhone (хеш, 5 попыток), findPatientByPhone, convertConnection
 - [ ] 81-08-PLAN.md — сопоставление при входе: claimByPhone и хук в createOrUpdateUser
