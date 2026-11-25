@@ -1,9 +1,9 @@
 ---
 phase: 81
 slug: patient-connect
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: automated-green, manual-uat-pending
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-11-26
 ---
 
@@ -61,11 +61,11 @@ created: 2026-11-26
 
 | Req | Behavior | Test Type | Automated Command | File Exists | Status |
 |-----|----------|-----------|-------------------|-------------|--------|
-| INVITE-01 | лимит нового номера (20/сутки), верный/неверный/истёкший/заблокированный код, BOLA, отсутствие номера и кода в БД и аудите | unit (convex-test) | `npx vitest run convex/doctor/connect` | ❌ W0 | ⬜ pending |
-| INVITE-02 | сопоставление при входе по подтверждённому номеру; «призрак» (неподтверждённый users) не матчится; срок 30 дней | unit | `npx vitest run convex/connect` | ❌ W0 | ⬜ pending |
-| INVITE-03 | путь Б: нейтральные ответы, лимиты `observerCode*`; характеризационные тесты `redeemCode` до рефакторинга | unit | `npx vitest run convex/observers/redeemCode.test.ts convex/doctor/connect/redeemPatientCode.test.ts` | ❌ W0 | ⬜ pending |
-| INVITE-04 | список только своих строк, маска, отмена, очистка номера при accept/decline/expire/cancel | unit | `npx vitest run convex/doctor/connect convex/connect` | ❌ W0 | ⬜ pending |
-| INVITE-05 | ни один путь не создаёт `active`; нет `throw` после списания лимитов (статически); R1–R8; манифест TerenDesk | unit + static | `npm run check:doctorGate && npm run check:doctorApi && node scripts/checks/observerGate.check.mjs` | ✅ (расширить) | ⬜ pending |
+| INVITE-01 | лимит нового номера (20/сутки), верный/неверный/истёкший/заблокированный код, BOLA, отсутствие номера и кода в БД и аудите | unit (convex-test) | `npx vitest run convex/doctor/connect` | ✅ `convex/doctor/connect/{startPhone,sendCode,confirmPhone,gate}.test.ts`, `convex/connect/pii.test.ts` | ✅ green (авто); ручной UAT ожидает |
+| INVITE-02 | сопоставление при входе по подтверждённому номеру; «призрак» (неподтверждённый users) не матчится; срок 30 дней | unit | `npx vitest run convex/connect` | ✅ `convex/connect/{claimByPhone,expirePhoneConnections}.test.ts`, `convex/doctor/connect/matchExisting.test.ts` | ✅ green (авто); ручной UAT ожидает |
+| INVITE-03 | путь Б: нейтральные ответы, лимиты `observerCode*`; характеризационные тесты `redeemCode` до рефакторинга | unit | `npx vitest run convex/observers/redeemCode.test.ts convex/doctor/connect/redeemPatientCode.test.ts` | ✅ `convex/observers/redeemCode.test.ts`, `convex/doctor/connect/redeemPatientCode.test.ts` | ✅ green (авто); ручной UAT ожидает |
+| INVITE-04 | список только своих строк, маска, отмена, очистка номера при accept/decline/expire/cancel | unit | `npx vitest run convex/doctor/connect convex/connect` | ✅ `convex/doctor/connect/list.test.ts`, `convex/connect/lifecycle.test.ts` | ✅ green (авто); ручной UAT ожидает |
+| INVITE-05 | ни один путь не создаёт `active`; нет `throw` после списания лимитов (статически); R1–R8; манифест TerenDesk | unit + static | `npm run check:doctorGate && npm run check:doctorApi && node scripts/checks/observerGate.check.mjs` | ✅ (расширить) | ✅ green (авто); ручной UAT ожидает |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -73,12 +73,12 @@ created: 2026-11-26
 
 ## Wave 0 Requirements
 
-- [ ] `convex/observers/redeemCode.test.ts` — характеризация до выноса ядра в общий `requestObservation`
-- [ ] `convex/test.fixtures.ts` — фикстура `seedPhonePatient(t, phone, { verified })`
-- [ ] тесты `convex/doctor/connect/*.test.ts` и `convex/connect/*.test.ts` по таблице выше (заглушки)
-- [ ] чистые модули `normalizePhone`/`phoneMask`: `scripts/checks/phone.check.mjs` (по образцу `phoneCountries.check.mjs`) или `include` для `lib/**/*.test.ts` в `vitest.config.ts`
-- [ ] обновить `scripts/checks/observerGate.check.mjs` и `doctorGate.check.mjs` под новую структуру файлов
-- [ ] новых пакетов для тестов не требуется
+- [x] `convex/observers/redeemCode.test.ts` — характеризация до выноса ядра в общий `requestObservation`
+- [x] `convex/test.fixtures.ts` — фикстура `seedPhonePatient(t, phone, { verified })`
+- [x] тесты `convex/doctor/connect/*.test.ts` и `convex/connect/*.test.ts` по таблице выше (заглушки)
+- [x] чистые модули `normalizePhone`/`phoneMask`: `scripts/checks/phone.check.mjs` (по образцу `phoneCountries.check.mjs`) или `include` для `lib/**/*.test.ts` в `vitest.config.ts`
+- [x] обновить `scripts/checks/observerGate.check.mjs` и `doctorGate.check.mjs` под новую структуру файлов
+- [x] новых пакетов для тестов не требуется
 
 ---
 
@@ -94,11 +94,11 @@ created: 2026-11-26
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 60s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 60s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** автоматическая часть подписана 2026-11-26 (CalYo: vitest 234/234, tsc, eslint, check:doctorGate/doctorApi/observerGate/doctorData; TerenDesk: vitest 57/57, tsc, lint, build). Ручной UAT (Manual-Only Verifications) — pending, ждёт подтверждения пользователя.
