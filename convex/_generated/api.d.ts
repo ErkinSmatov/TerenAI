@@ -39,6 +39,8 @@ import type * as bloodPressure_getAllReadings from "../bloodPressure/getAllReadi
 import type * as bloodPressure_getMonthReadings from "../bloodPressure/getMonthReadings.js";
 import type * as bloodPressure_getWeekReadings from "../bloodPressure/getWeekReadings.js";
 import type * as connect_utils_codeHash from "../connect/utils/codeHash.js";
+import type * as connect_utils_convertConnection from "../connect/utils/convertConnection.js";
+import type * as connect_utils_findPatientByPhone from "../connect/utils/findPatientByPhone.js";
 import type * as crons from "../crons.js";
 import type * as doctor_auth_beginTotpEnrollment from "../doctor/auth/beginTotpEnrollment.js";
 import type * as doctor_auth_completeRegistration from "../doctor/auth/completeRegistration.js";
@@ -49,8 +51,12 @@ import type * as doctor_auth_recordSignOut from "../doctor/auth/recordSignOut.js
 import type * as doctor_auth_verifyTotp from "../doctor/auth/verifyTotp.js";
 import type * as doctor_checkAuthLimit from "../doctor/checkAuthLimit.js";
 import type * as doctor_connect_applySendResult from "../doctor/connect/applySendResult.js";
+import type * as doctor_connect_cancel from "../doctor/connect/cancel.js";
+import type * as doctor_connect_confirmPhone from "../doctor/connect/confirmPhone.js";
 import type * as doctor_connect_getConnection from "../doctor/connect/getConnection.js";
 import type * as doctor_connect_issueCode from "../doctor/connect/issueCode.js";
+import type * as doctor_connect_listPending from "../doctor/connect/listPending.js";
+import type * as doctor_connect_redeemPatientCode from "../doctor/connect/redeemPatientCode.js";
 import type * as doctor_connect_sendCode from "../doctor/connect/sendCode.js";
 import type * as doctor_connect_startPhone from "../doctor/connect/startPhone.js";
 import type * as doctor_gateway from "../doctor/gateway.js";
@@ -244,6 +250,8 @@ declare const fullApi: ApiFromModules<{
   "bloodPressure/getMonthReadings": typeof bloodPressure_getMonthReadings;
   "bloodPressure/getWeekReadings": typeof bloodPressure_getWeekReadings;
   "connect/utils/codeHash": typeof connect_utils_codeHash;
+  "connect/utils/convertConnection": typeof connect_utils_convertConnection;
+  "connect/utils/findPatientByPhone": typeof connect_utils_findPatientByPhone;
   crons: typeof crons;
   "doctor/auth/beginTotpEnrollment": typeof doctor_auth_beginTotpEnrollment;
   "doctor/auth/completeRegistration": typeof doctor_auth_completeRegistration;
@@ -254,8 +262,12 @@ declare const fullApi: ApiFromModules<{
   "doctor/auth/verifyTotp": typeof doctor_auth_verifyTotp;
   "doctor/checkAuthLimit": typeof doctor_checkAuthLimit;
   "doctor/connect/applySendResult": typeof doctor_connect_applySendResult;
+  "doctor/connect/cancel": typeof doctor_connect_cancel;
+  "doctor/connect/confirmPhone": typeof doctor_connect_confirmPhone;
   "doctor/connect/getConnection": typeof doctor_connect_getConnection;
   "doctor/connect/issueCode": typeof doctor_connect_issueCode;
+  "doctor/connect/listPending": typeof doctor_connect_listPending;
+  "doctor/connect/redeemPatientCode": typeof doctor_connect_redeemPatientCode;
   "doctor/connect/sendCode": typeof doctor_connect_sendCode;
   "doctor/connect/startPhone": typeof doctor_connect_startPhone;
   "doctor/gateway": typeof doctor_gateway;
