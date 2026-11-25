@@ -19,7 +19,7 @@ created: 2026-11-26
 |----------|-------|
 | **Framework** | CalYo: vitest 5.1.1 + convex-test 0.0.41 + `@convex-dev/rate-limiter/test` (edge-runtime); TerenDesk: vitest 5.1.1 |
 | **Config file** | `/Users/smatov/GitLab/CalYo/vitest.config.ts` (`include: convex/**/*.test.ts`), `/Users/smatov/GitLab/TerenDesk/vitest.config.ts` |
-| **Quick run command** | `npx vitest run <затронутый файл> && npm run check:doctorGate && npx tsc --noEmit` (CalYo) |
+| **Quick run command** | `npx vitest run <файлы тестов, принадлежащие плану> && npm run check:doctorGate` (CalYo); `npx tsc --noEmit` — только если план единственный в волне в своём репозитории, иначе на границе волны (см. «Per wave merge») |
 | **Full suite command** | CalYo: `npx vitest run && npm run check:doctorGate && npm run check:doctorApi && node scripts/checks/observerGate.check.mjs && npx tsc --noEmit && npx eslint .`; TerenDesk: `npx vitest run && npx tsc --noEmit && npx eslint . && npm run build` |
 | **Estimated runtime** | ~60 секунд |
 
@@ -28,9 +28,30 @@ created: 2026-11-26
 ## Sampling Rate
 
 - **After every task commit:** quick run command
-- **After every plan wave:** full suite command обоих репозиториев
+- **After every plan wave:** «Per wave merge» (ниже), затем full suite command обоих репозиториев
 - **Before `/gsd:verify-work`:** full suite зелёный; ручной UAT (см. ниже)
 - **Max feedback latency:** 60 секунд
+
+---
+
+## Per wave merge
+
+Волны с несколькими планами в одном репозитории выполняются параллельно и делят рабочее дерево CalYo и общий dev-деплоймент Convex (им пользуется тестировщик). Поэтому:
+
+- `<automated>` каждого плана в такой волне запускает только `npx vitest run <конкретные файлы этого плана>`, статические проверки (`check:doctorGate`, `observerGate.check.mjs` — только чтение) и `npx eslint <файлы плана>`.
+- Каталожные прогоны (`npx vitest run convex/doctor/connect`, `convex/connect`, `convex/observers`), полный `npx vitest run`, глобальный `npx tsc --noEmit` и `npx convex dev --once` (кодогенерация `convex/_generated` + деплой на общий dev) выполняются ОДИН раз на границе волны, после того как ВСЕ планы волны завершены: `cd /Users/smatov/GitLab/CalYo && npx convex dev --once && npx tsc --noEmit && npx vitest run && npm run check:doctorGate && node scripts/checks/observerGate.check.mjs`.
+- `npx convex dev --once` внутри плана разрешён только плану, единственному в своей волне в CalYo, и 81-13.
+
+| Волна | Планы CalYo (параллельно) | Планы TerenDesk | Глобальные команды внутри плана |
+|-------|---------------------------|-----------------|---------------------------------|
+| 1 | 81-01, 81-02 | — | нет, только на границе волны |
+| 2 | 81-03, 81-05 | — | нет, только на границе волны |
+| 3 | 81-04, 81-06, 81-07 | — | нет, только на границе волны |
+| 4 | 81-08, 81-09 | 81-11 (единственный в TerenDesk: `tsc`/`vitest` TerenDesk допустимы; `check:doctorApi` в CalYo — только чтение) | CalYo — только на границе волны |
+| 5 | 81-10 (единственный в CalYo: полный `vitest`, `tsc` допустимы) | 81-12 (единственный в TerenDesk) | да, в пределах своего репозитория |
+| 6 | 81-13 | — | да, включая `npx convex dev --once` |
+
+**Исключение для `check:doctorApi`:** `npm run check:doctorApi` ожидаемо КРАСНЫЙ после волн 2 и 3 (новые публичные функции `doctor/connect/*` из 81-05, 81-06, 81-07 появляются раньше манифеста TerenDesk, который обновляет 81-11). Начиная с волны 4 (после 81-11) он обязан быть зелёным; full suite на границах волн 2 и 3 выполняется без `check:doctorApi`, начиная с волны 4 — с ним.
 
 ---
 
