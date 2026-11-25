@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: milestone
-status: Ready to discuss
+status: executing
 stopped_at: "Phase 81 context gathered (скоуп переписан: телефон + код)"
-last_updated: "2026-11-25T20:45:54.478Z"
+last_updated: "2026-11-25T21:45:50.887Z"
 progress:
   total_phases: 26
   completed_phases: 13
-  total_plans: 140
+  total_plans: 153
   completed_plans: 135
   percent: 50
 ---
@@ -20,13 +20,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-05)
 
 **Core value:** Пользователь фотографирует еду и через несколько секунд видит достоверные калории и БЖУ — без ручного ввода и поиска по базе.
-**Current focus:** Phase 81 — Приглашения: QR, ссылка и код
+**Current focus:** Phase 81 — patient-connect
 
 ## Current Position
 
-Phase: 81 (Приглашения: QR, ссылка и код)
-Plan: Not started
-Status: Ready to discuss
+Phase: 81 (patient-connect) — EXECUTING
+Plan: 1 of 13
+Status: Executing Phase 81
 
 Next step: /gsd-discuss-phase 81
 
