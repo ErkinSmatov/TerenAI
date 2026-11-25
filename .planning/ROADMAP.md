@@ -730,6 +730,7 @@ Plans:
 
 - [ ] 80-14-PLAN.md — контрактная проверка, полный прогон, выбор хостинга и отправителя, e2e на dev (checkpoint)
 - [x] 80-16-PLAN.md — gap: меню аккаунта (onSelect из серверного компонента), найдено в e2e 80-14
+- [ ] 80-17-PLAN.md — gap по code review: CR-01 (resetTotp не закрывает сессии) и избранные Warning
 
 **Wave 7** *(blocked on Wave 6 completion)*
 
