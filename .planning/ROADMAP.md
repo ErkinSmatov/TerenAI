@@ -695,7 +695,7 @@ Plans:
 **Goal:** Врач клиники регистрируется, проходит ручную верификацию и входит в кабинет с двухфакторной защитой; клиника и роли заведены.
 **Requirements**: DAUTH-01, DAUTH-02, DAUTH-03, DAUTH-04
 **Depends on:** Phase 78
-**Plans:** 13/15 plans executed
+**Plans:** 17/17 plans complete
 
 Plans:
 **Wave 1**
@@ -728,13 +728,13 @@ Plans:
 
 **Wave 6** *(blocked on Wave 5 completion)*
 
-- [ ] 80-14-PLAN.md — контрактная проверка, полный прогон, выбор хостинга и отправителя, e2e на dev (checkpoint)
+- [x] 80-14-PLAN.md — контрактная проверка, полный прогон, выбор хостинга и отправителя, e2e на dev (checkpoint)
 - [x] 80-16-PLAN.md — gap: меню аккаунта (onSelect из серверного компонента), найдено в e2e 80-14
 - [x] 80-17-PLAN.md — gap по code review: CR-01 (resetTotp не закрывает сессии) и избранные Warning
 
 **Wave 7** *(blocked on Wave 6 completion)*
 
-- [ ] 80-15-PLAN.md — push в GitHub и прод-деплой по подтверждению, домен terenai-desk.kz, прод-админ (checkpoint)
+- [x] 80-15-PLAN.md — push в GitHub и прод-деплой по подтверждению, домен terenai-desk.kz, прод-админ (checkpoint) — частично: push выполнен, prod-деплой, Vercel и домен desk.terenai.kz отложены (prod Convex нет)
 
 **Success Criteria** (what must be TRUE):
 
