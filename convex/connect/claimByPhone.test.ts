@@ -4,6 +4,9 @@ import { internal } from "../_generated/api";
 import { makeTest } from "../test.setup";
 import { seedDoctorAccount, seedPhonePatient } from "../test.fixtures";
 import { PENDING_EXPIRY_MS } from "../../lib/observers/linkStatus";
+import { scheduleConnectClaim } from "./utils/claimHook";
+import type { CreateOrUpdateUserArgs } from "../utils/authUserLinking";
+import type { MutationCtx } from "../_generated/server";
 
 const NOW = new Date("2026-11-26T10:00:00Z").getTime();
 const PHONE = "+77011234567";
@@ -137,5 +140,105 @@ describe("claimByPhone", () => {
 
     expect(await claim(t, other.userId)).toEqual({ claimed: 0 });
     expect((await t.run(async (ctx) => await ctx.db.get(rowId)))?.status).toBe("awaiting_install");
+  });
+});
+
+function hookArgs(
+  providerId: string,
+  type: "phone" | "verification",
+  profile: Record<string, unknown>,
+): CreateOrUpdateUserArgs {
+  return {
+    existingUserId: null,
+    type,
+    provider: { id: providerId, type } as unknown as CreateOrUpdateUserArgs["provider"],
+    profile,
+  } as CreateOrUpdateUserArgs;
+}
+
+const scheduled = (t: T) =>
+  t.run(async (ctx) => await ctx.db.system.query("_scheduled_functions").collect());
+
+describe("scheduleConnectClaim", () => {
+  test("type phone (отправка кода) -> ничего не запланировано", async () => {
+    const t = makeTest();
+    const d = await seedDoctorAccount(t, { email: "d@x.kz", withClinic: true });
+    const p = await seedPhonePatient(t, PHONE, { verified: false });
+    await seedRow(t, d.userId, "awaiting_install");
+    await t.run(async (ctx) => {
+      await scheduleConnectClaim(
+        ctx,
+        hookArgs("whatsapp-otp", "phone", { phone: PHONE }),
+        p.userId,
+      );
+    });
+    expect(await scheduled(t)).toHaveLength(0);
+  });
+
+  test("verification + phoneVerified + строка есть -> запланирован claimByPhone с { userId }", async () => {
+    const t = makeTest();
+    const d = await seedDoctorAccount(t, { email: "d@x.kz", withClinic: true });
+    const p = await seedPhonePatient(t, PHONE, { verified: true });
+    await seedRow(t, d.userId, "awaiting_install");
+    await t.run(async (ctx) => {
+      await scheduleConnectClaim(
+        ctx,
+        hookArgs("whatsapp-otp", "verification", { phone: PHONE, phoneVerified: true }),
+        p.userId,
+      );
+    });
+    const jobs = await scheduled(t);
+    expect(jobs).toHaveLength(1);
+    expect(jobs[0].args).toEqual([{ userId: p.userId }]);
+    expect(JSON.stringify(jobs)).not.toContain(PHONE);
+  });
+
+  test("verification, строки нет -> ничего не запланировано", async () => {
+    const t = makeTest();
+    const p = await seedPhonePatient(t, PHONE, { verified: true });
+    await t.run(async (ctx) => {
+      await scheduleConnectClaim(
+        ctx,
+        hookArgs("whatsapp-otp", "verification", { phone: PHONE, phoneVerified: true }),
+        p.userId,
+      );
+    });
+    expect(await scheduled(t)).toHaveLength(0);
+  });
+
+  test("провайдер doctor-password -> ничего", async () => {
+    const t = makeTest();
+    const d = await seedDoctorAccount(t, { email: "d@x.kz", withClinic: true });
+    await seedRow(t, d.userId, "awaiting_install");
+    await t.run(async (ctx) => {
+      await scheduleConnectClaim(
+        ctx,
+        hookArgs("doctor-password", "verification", { phone: PHONE, phoneVerified: true }),
+        d.userId,
+      );
+    });
+    expect(await scheduled(t)).toHaveLength(0);
+  });
+
+  test("ошибка внутри -> не бросает", async () => {
+    const t = makeTest();
+    const p = await seedPhonePatient(t, PHONE, { verified: true });
+    const brokenCtx = {
+      db: {
+        query: () => {
+          throw new Error("boom");
+        },
+      },
+    } as unknown as MutationCtx;
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await expect(
+      scheduleConnectClaim(
+        brokenCtx,
+        hookArgs("whatsapp-otp", "verification", { phone: PHONE, phoneVerified: true }),
+        p.userId,
+      ),
+    ).resolves.toBeUndefined();
+    expect(JSON.stringify(errSpy.mock.calls)).not.toContain(PHONE);
+    errSpy.mockRestore();
   });
 });

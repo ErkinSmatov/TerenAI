@@ -13,6 +13,7 @@ import {
   createOrUpdateUserWithDoctorIsolation,
   isDoctorProvider,
 } from "./utils/authUserLinking";
+import { scheduleConnectClaim } from "./connect/utils/claimHook";
 import { WhatsAppOTP } from "./WhatsAppOTP";
 import { TelegramOTP } from "./TelegramOTP";
 import { MutationCtx } from "./_generated/server";
@@ -145,6 +146,8 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
           ...profilesConfig.defaultValues,
         });
       }
+
+      await scheduleConnectClaim(mctx, args, userId);
       return userId;
     },
   },
