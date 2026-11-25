@@ -2,6 +2,7 @@ import { internalMutation } from "../_generated/server";
 import { internal } from "../_generated/api";
 import { PENDING_EXPIRY_MS } from "@/lib/observers/linkStatus";
 import logError from "@/lib/utils/logError";
+import { closeConnectionsForLinks } from "../connect/utils/lifecycle";
 
 const BATCH_SIZE = 200;
 
@@ -19,8 +20,10 @@ const expirePendingLinks = internalMutation({
         )
         .take(BATCH_SIZE);
 
+      const now = Date.now();
       for (const link of batch) {
         await ctx.db.patch(link._id, { status: "expired" });
+        await closeConnectionsForLinks(ctx, [link._id], "expired", now);
       }
 
       if (batch.length === BATCH_SIZE) {
