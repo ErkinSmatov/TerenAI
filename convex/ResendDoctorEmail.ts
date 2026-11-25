@@ -2,9 +2,13 @@ import { Email } from "@convex-dev/auth/providers/Email";
 import { Resend as ResendAPI } from "resend";
 import generateNumericToken from "./utils/otp";
 
-// Окончательный адрес отправителя решается в плане 80-13 (D-18).
-const from =
-  process.env.DOCTOR_EMAIL_FROM ?? "TerenDesk <sign-in@terenaiapp.com>";
+// WR-04: адрес отправителя без дефолта (D-18), читается при отправке, чтобы
+// отсутствие переменной не ломало загрузку модуля auth.
+function senderFrom(): string {
+  const from = process.env.DOCTOR_EMAIL_FROM;
+  if (!from) throw new Error("Не задан DOCTOR_EMAIL_FROM: письмо с кодом не отправлено");
+  return from;
+}
 
 // Код письма не логируется.
 async function sendCode(
@@ -15,7 +19,7 @@ async function sendCode(
 ) {
   const resend = new ResendAPI(apiKey);
   const { error } = await resend.emails.send({
-    from,
+    from: senderFrom(),
     to: [email],
     subject,
     text,

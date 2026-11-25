@@ -11,8 +11,12 @@ export default internalAction({
     decision: v.union(v.literal("verified"), v.literal("rejected")),
   },
   handler: async (_ctx, args) => {
-    const from = process.env.DOCTOR_EMAIL_FROM ?? "TerenDesk <sign-in@terenaiapp.com>";
-    const url = process.env.DOCTOR_SITE_URL ?? "https://terenai-desk.kz";
+    // WR-04: без дефолтов, чтобы письмо не ушло со ссылкой на чужой домен.
+    const from = process.env.DOCTOR_EMAIL_FROM;
+    const url = process.env.DOCTOR_SITE_URL;
+    if (!from || !url) {
+      throw new Error("Не заданы DOCTOR_EMAIL_FROM и DOCTOR_SITE_URL: письмо врачу не отправлено");
+    }
     const verified = args.decision === "verified";
     const subject = verified
       ? "Заявка в TerenDesk подтверждена"

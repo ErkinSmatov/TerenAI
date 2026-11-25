@@ -54,7 +54,7 @@ const doctorPasswordBase = Password({
   },
 });
 
-const doctorPassword: typeof doctorPasswordBase = {
+export const doctorPassword: typeof doctorPasswordBase = {
   ...doctorPasswordBase,
   authorize: async (params, ctx) => {
     const flow = params.flow;
