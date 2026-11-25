@@ -729,11 +729,11 @@ Plans:
 **Wave 6** *(blocked on Wave 5 completion)*
 
 - [ ] 80-14-PLAN.md — контрактная проверка, полный прогон, выбор хостинга и отправителя, e2e на dev (checkpoint)
+- [x] 80-16-PLAN.md — gap: меню аккаунта (onSelect из серверного компонента), найдено в e2e 80-14
 
 **Wave 7** *(blocked on Wave 6 completion)*
 
 - [ ] 80-15-PLAN.md — push в GitHub и прод-деплой по подтверждению, домен terenai-desk.kz, прод-админ (checkpoint)
-- [x] 80-16-PLAN.md — gap: меню аккаунта (onSelect из серверного компонента), найдено в e2e 80-14
 
 **Success Criteria** (what must be TRUE):
 
