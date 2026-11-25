@@ -749,7 +749,7 @@ Plans:
 **Goal:** Врач подключает пациента к наблюдению без ссылок и QR: по номеру телефона (пациент диктует врачу WhatsApp-код, затем подтверждает наблюдение в приложении) или по коду пациента из приложения.
 **Requirements**: INVITE-01, INVITE-02, INVITE-03, INVITE-04, INVITE-05
 **Depends on:** Phase 78, Phase 80
-**Plans:** 7/13 plans executed
+**Plans:** 10/13 plans executed
 
 **Success Criteria** (what must be TRUE):
 
@@ -767,10 +767,10 @@ Plans:
 - [x] 81-05-PLAN.md — путь А, отправка: Twilio-хелпер, issueCode/sendCode/applySendResult, startPhone, getConnection
 - [x] 81-06-PLAN.md — путь Б redeemPatientCode через шлюз, listPending и cancel
 - [x] 81-07-PLAN.md — путь А, подтверждение: confirmPhone (хеш, 5 попыток), findPatientByPhone, convertConnection
-- [ ] 81-08-PLAN.md — сопоставление при входе: claimByPhone и хук в createOrUpdateUser
-- [ ] 81-09-PLAN.md — жизненный цикл строк: очистка при ответе/отмене/истечении, cron 30 дней
+- [x] 81-08-PLAN.md — сопоставление при входе: claimByPhone и хук в createOrUpdateUser
+- [x] 81-09-PLAN.md — жизненный цикл строк: очистка при ответе/отмене/истечении, cron 30 дней
 - [ ] 81-10-PLAN.md — сквозные тесты безопасности: шлюз, согласие, отсутствие номера и кодов
-- [ ] 81-11-PLAN.md — TerenDesk: api.connect, манифест, тексты ошибок, Server Actions
+- [x] 81-11-PLAN.md — TerenDesk: api.connect, манифест, тексты ошибок, Server Actions
 - [ ] 81-12-PLAN.md — TerenDesk: раздел «Пациенты», мастер подключения, список, навигация
 - [ ] 81-13-PLAN.md — полный прогон, деплой на dev, ручной UAT (WhatsApp, вход, push, путь Б)
 
