@@ -1,11 +1,9 @@
 import { encodeBase64 } from "@oslojs/encoding";
 import logError from "../../lib/utils/logError";
 import tryCatch from "../../lib/utils/tryCatch";
-import {
-  classifyTwilioError,
-  maskPhone,
-  type OtpErrorCode,
-} from "./otpErrors";
+import { classifyTwilioError, maskPhone, type OtpErrorCode } from "./otpErrors";
+
+const TWILIO_TIMEOUT_MS = 15_000;
 
 type TwilioError = { code?: number; message?: string; more_info?: string };
 
@@ -39,53 +37,66 @@ export async function sendTwilioWhatsAppCode(
     new TextEncoder().encode(`${accountSid}:${authToken}`),
   );
 
-  const { data: response, error: fetchError } = await tryCatch(
-    fetch(
-      `https://verify.twilio.com/v2/Services/${verifyServiceSid}/Verifications`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Basic ${credentials}`,
-          "Content-Type": "application/x-www-form-urlencoded",
+  // WR-07: не держать action и sendState sending; Twilio Verify обычно отвечает за 1-2 с
+  const controller = new AbortController();
+  const timer = setTimeout(() => { controller.abort(); }, TWILIO_TIMEOUT_MS);
+  try {
+    const { data: response, error: fetchError } = await tryCatch(
+      fetch(
+        `https://verify.twilio.com/v2/Services/${verifyServiceSid}/Verifications`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Basic ${credentials}`,
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            To: phone,
+            Channel: "whatsapp",
+            CustomCode: code,
+          }),
+          signal: controller.signal,
         },
-        body: new URLSearchParams({
-          To: phone,
-          Channel: "whatsapp",
-          CustomCode: code,
-        }),
-      },
-    ),
-  );
-  if (fetchError) {
-    logError(
-      "WhatsAppOTP network error",
-      new Error(
-        `${fetchError.message.split(phone).join(maskPhone(phone))} ${maskPhone(phone)}`,
       ),
     );
-    return { ok: false, code: "UNKNOWN" };
-  }
+    if (fetchError) {
+      const isTimeout = fetchError.name === "AbortError";
+      logError(
+        isTimeout ? "WhatsAppOTP timeout" : "WhatsAppOTP network error",
+        new Error(
+          `${fetchError.message.split(phone).join(maskPhone(phone))} ${maskPhone(phone)}`,
+        ),
+      );
+      return { ok: false, code: "UNKNOWN" };
+    }
 
-  if (!response.ok) {
-    const { data: body } = await tryCatch(
-      response.json() as Promise<TwilioError>,
-    );
-    const message = body?.message ?? "";
-    const errorCode = classifyTwilioError(response.status, body?.code, message);
-    const isCustomCodeRejected =
-      body?.code === 60200 && message.includes("CustomCode");
-    const prefix = isCustomCodeRejected
-      ? "CUSTOM_CODE_REJECTED: see 72-RESEARCH Open Question 4. "
-      : "";
-    const safeMessage = message.split(phone).join(maskPhone(phone));
-    logError(
-      "WhatsAppOTP send error",
-      new Error(
-        `${prefix}Twilio Verify ${response.status} ${body?.code}: ${safeMessage} ${maskPhone(phone)}`,
-      ),
-    );
-    return { ok: false, code: errorCode };
-  }
+    if (!response.ok) {
+      const { data: body } = await tryCatch(
+        response.json() as Promise<TwilioError>,
+      );
+      const message = body?.message ?? "";
+      const errorCode = classifyTwilioError(
+        response.status,
+        body?.code,
+        message,
+      );
+      const isCustomCodeRejected =
+        body?.code === 60200 && message.includes("CustomCode");
+      const prefix = isCustomCodeRejected
+        ? "CUSTOM_CODE_REJECTED: see 72-RESEARCH Open Question 4. "
+        : "";
+      const safeMessage = message.split(phone).join(maskPhone(phone));
+      logError(
+        "WhatsAppOTP send error",
+        new Error(
+          `${prefix}Twilio Verify ${response.status} ${body?.code}: ${safeMessage} ${maskPhone(phone)}`,
+        ),
+      );
+      return { ok: false, code: errorCode };
+    }
 
-  return { ok: true };
+    return { ok: true };
+  } finally {
+    clearTimeout(timer);
+  }
 }
