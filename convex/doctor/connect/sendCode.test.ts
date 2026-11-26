@@ -9,32 +9,70 @@ import {
   safeEqual,
 } from "../../connect/utils/codeHash";
 
+import logError from "../../../lib/utils/logError";
+
 vi.mock("../../../lib/utils/logError", () => ({ default: vi.fn() }));
 
 const PHONE = "+77011234567";
 
+const TEST_SECRET = "test-connect-hash-secret-0123456789abcdef";
+const OTHER_SECRET = "other-connect-hash-secret-0123456789abcd";
+
+const hex = (buf: ArrayBuffer) =>
+  Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+const sha256 = async (input: string) =>
+  hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input)));
+async function hmac(secret: string, message: string) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  return hex(
+    await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message)),
+  );
+}
+
 describe("хеши подключения", () => {
-  test("hashConnectCode детерминирован, 64 hex, зависит от connectionId", async () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  test("hashConnectCode: HMAC, детерминирован, зависит от connectionId, не SHA-256", async () => {
     const a = await hashConnectCode("id1", "123456");
     expect(a).toMatch(/^[0-9a-f]{64}$/);
     expect(await hashConnectCode("id1", "123456")).toBe(a);
     expect(await hashConnectCode("id2", "123456")).not.toBe(a);
+    expect(a).not.toBe(await sha256("id1:123456"));
+    expect(a).toBe(await hmac(TEST_SECRET, "code:id1:123456"));
   });
 
-  test("phoneLimiterKey: хеш от connect:+E.164, без номера", async () => {
+  test("hashConnectCode без секрета возвращает null", async () => {
+    vi.stubEnv("CONNECT_HASH_SECRET", "");
+    expect(await hashConnectCode("id1", "123456")).toBeNull();
+  });
+
+  test("phoneLimiterKey: HMAC, не SHA-256, без номера, зависит от секрета", async () => {
     const key = await phoneLimiterKey(PHONE);
     expect(key).toMatch(/^[0-9a-f]{64}$/);
     expect(key).not.toContain("77011234567");
     expect(await phoneLimiterKey(PHONE)).toBe(key);
     expect(await phoneLimiterKey("+77011234568")).not.toBe(key);
-    const digest = await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode(`connect:${PHONE}`),
-    );
-    const expected = Array.from(new Uint8Array(digest))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-    expect(key).toBe(expected);
+    expect(key).not.toBe(await sha256(`connect:${PHONE}`));
+    expect(key).toBe(await hmac(TEST_SECRET, `phone:${PHONE}`));
+    vi.stubEnv("CONNECT_HASH_SECRET", OTHER_SECRET);
+    const other = await phoneLimiterKey(PHONE);
+    expect(other).toMatch(/^[0-9a-f]{64}$/);
+    expect(other).not.toBe(key);
+  });
+
+  test("phoneLimiterKey без секрета возвращает null", async () => {
+    vi.stubEnv("CONNECT_HASH_SECRET", "");
+    expect(await phoneLimiterKey(PHONE)).toBeNull();
   });
 
   test("safeEqual", () => {
@@ -233,6 +271,52 @@ describe("sendCode", () => {
       expect(row?.sendState).toBe("sent");
       expect(row?.codeHash).toBe(await hashConnectCode(id, code2));
     });
+  });
+
+  test("без секрета: fetch не вызывается, failed SERVICE_UNAVAILABLE, codeHash нет", async () => {
+    const { t, connectionId } = await seedRow();
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("CONNECT_HASH_SECRET", "");
+    await run(t, connectionId);
+    expect(fetchMock).not.toHaveBeenCalled();
+    const row = await t.run(async (ctx) => await ctx.db.get(connectionId));
+    expect(row?.sendState).toBe("failed");
+    expect(row?.sendError).toBe("SERVICE_UNAVAILABLE");
+    expect(row?.codeHash).toBeUndefined();
+    expect(row?.codeExpiresAt).toBeUndefined();
+  });
+
+  test("Twilio завис: через 15 с failed UNKNOWN, codeHash сброшен, номер не в логах (WR-07)", async () => {
+    const { t, connectionId } = await seedRow();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>(
+        (_url, init) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => {
+              reject(new DOMException("aborted", "AbortError"));
+            });
+          }),
+      ),
+    );
+    const state = { finished: false };
+    const done = run(t, connectionId).then(() => {
+      state.finished = true;
+    });
+    // Таймер abort ставится после issueCode: двигаем время шагами.
+    for (let i = 0; i < 60 && !state.finished; i++) {
+      await vi.advanceTimersByTimeAsync(500);
+    }
+    await done;
+    expect(state.finished).toBe(true);
+    const row = await t.run(async (ctx) => await ctx.db.get(connectionId));
+    expect(row?.sendState).toBe("failed");
+    expect(row?.sendError).toBe("UNKNOWN");
+    expect(row?.codeHash).toBeUndefined();
+    expect(JSON.stringify(vi.mocked(logError).mock.calls)).not.toContain(
+      "77011234567",
+    );
   });
 
   test("не awaiting_code: fetch не вызывается", async () => {

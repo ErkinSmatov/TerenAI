@@ -21,8 +21,19 @@ export default internalMutation({
     // WR-01: устаревшая отправка не трогает действующий код.
     if ((row.sendGeneration ?? 0) !== (args.generation ?? 0)) return null;
     const code = generateNumericToken(getOtpLength("whatsapp-otp"));
+    const codeHash = await hashConnectCode(row._id, code);
+    if (codeHash === null) {
+      // Нет секрета: код не выдаём и в Twilio не отправляем.
+      await ctx.db.patch(row._id, {
+        sendState: "failed",
+        sendError: "SERVICE_UNAVAILABLE",
+        codeHash: undefined,
+        codeExpiresAt: undefined,
+      });
+      return null;
+    }
     await ctx.db.patch(row._id, {
-      codeHash: await hashConnectCode(row._id, code),
+      codeHash,
       codeExpiresAt: Date.now() + CODE_TTL_MS,
       attempts: 0,
     });

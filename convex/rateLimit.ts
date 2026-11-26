@@ -21,6 +21,8 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
   // вызовов заблокировать код для всех законных наблюдателей, а перебор
   // 100 000 значений делал бы по одной попытке на код и лимит не срабатывал.
   // От перебора через новые аккаунты защищает observerCodeGlobal.
+  // Фактически ключ — observerGuessKey(observerId, code) из connectHmac.ts,
+  // общий для observers/redeemCode и doctor/connect/redeemPatientCode (81-21).
   observerCodeGuess: {
     kind: "fixed window",
     rate: 5,
@@ -91,9 +93,10 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
     rate: 20,
     period: DAY,
   },
-  // Ключ — phoneLimiterKey(e164) (SHA-256 hex от `connect:${e164}`,
-  // convex/connect/utils/codeHash.ts), НЕ сам номер: строки компонента
-  // rate-limiter не удаляются автоматически, номер остался бы в них навсегда (PII).
+  // Ключ — phoneLimiterKey(e164): HMAC-SHA-256 с CONNECT_HASH_SECRET
+  // (convex/connect/utils/codeHash.ts); без секрета номер из ключа не
+  // восстановить перебором. Строки компонента rate-limiter не удаляются
+  // автоматически, поэтому открытый номер в них попасть не должен (PII).
   connectPhoneSend: {
     kind: "fixed window",
     rate: 3,

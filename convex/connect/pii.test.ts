@@ -9,6 +9,8 @@ import { phoneLimiterKey } from "./utils/codeHash";
 
 // T-81-10-03, T-81-10-04: полный номер и коды не должны попадать в ответы,
 // аудит, аргументы расписания, строки phoneConnections и ключи лимитеров.
+// Ключ connectPhoneSend — HMAC с серверным секретом: проверяется стойкость,
+// а не только отсутствие подстрок.
 //
 // Строки компонента rate-limiter (rateLimits: name, key, value, ts, shard):
 // convex-test 0.0.41 не даёт читать таблицы компонента (runInComponent нет),
@@ -131,8 +133,34 @@ describe("PII: номер и коды", () => {
     const send = limiterCalls.filter((c) => c.name === "connectPhoneSend");
     expect(send.length).toBeGreaterThan(0);
     const expectedKey = await phoneLimiterKey(E164);
+    expect(expectedKey).not.toBeNull();
+    const oldKey = Array.from(
+      new Uint8Array(
+        await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(`connect:${E164}`),
+        ),
+      ),
+    )
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+    // Подмена секрета: ключ обязан от него зависеть (T-81-10-04).
+    vi.stubEnv(
+      "CONNECT_HASH_SECRET",
+      "другой-секрет-для-теста-стойкости-0123456789",
+    );
+    const otherSecretKey = await phoneLimiterKey(E164);
+    vi.unstubAllEnvs();
     for (const c of send) {
-      expect((c.options as { key?: string }).key).toBe(expectedKey);
+      const key = (c.options as { key?: string }).key;
+      expect(key).toBe(expectedKey);
+      // (1) формат HMAC-SHA-256 hex
+      expect(key).toMatch(/^[0-9a-f]{64}$/);
+      // (2) не старый неподсоленный SHA-256
+      expect(key).not.toBe(oldKey);
+      // (3) зависит от серверного секрета
+      expect(otherSecretKey).not.toBeNull();
+      expect(key).not.toBe(otherSecretKey);
     }
   });
 
