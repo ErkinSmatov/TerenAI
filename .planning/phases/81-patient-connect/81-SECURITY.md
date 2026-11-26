@@ -1,8 +1,8 @@
 ---
 phase: 81
 slug: patient-connect
-status: open
-threats_open: 3
+status: verified
+threats_open: 0
 asvs_level: 1
 block_on: high
 created: 2026-11-26
@@ -43,7 +43,7 @@ created: 2026-11-26
 | T-81-02-04 | EoP | обход согласия | mitigate | doctorGate.check.mjs:124-131 (R9 c); consent.test.ts | closed |
 | T-81-02-05 | Info Disclosure | аудит | mitigate | convex/tables/auditEvents.ts:33-41 (meta без номера и кода); writeAudit вызовы только с fn и id | closed |
 | T-81-02-06 | Info Disclosure | codeHash при утечке базы | accept | См. журнал принятых рисков R-02 | closed |
-| T-81-02-07 | Info Disclosure | номер в ключе лимитера | mitigate | Открытый E.164 в ключе нет (codeHash.ts:34-36, startPhone.ts:42), НО SHA-256 без секрета перебирается (WR-02): мера псевдонимизирует, не защищает | OPEN |
+| T-81-02-07 | Info Disclosure | номер в ключе лимитера | mitigate | Повторный аудит 2026-11-26: ключ = HMAC-SHA-256("phone:"+e164) с CONNECT_HASH_SECRET (connectHmac.ts:40-59, codeHash.ts:29-31); fail closed: нет секрета или короче 32 символов -> null (connectHmac.ts:22-29), startPhone.ts:40-44 отказ значением до check/limit; pii.test.ts:131-167 (формат HMAC, не старый SHA-256, зависит от секрета); connectHmac.test.ts:73-94 | closed |
 | T-81-03-01 | EoP | requestObservation | mitigate | requestObservation.ts: resolveTransition("request"), insert status "pending"; observerGate.check.mjs:84-110 (writesActive) | closed |
 | T-81-03-02 | Tampering | откат лимитов | mitigate | requestObservation.ts без throw (проверяет observerGate.check.mjs:86); redeemCode.ts failureCharged | closed |
 | T-81-03-03 | DoS | спам запросами/push | mitigate | requestObservation.ts: MAX_PENDING_PER_PATIENT=20, shouldNotifyRequest (24 ч), isQuietHours, resolveTransition cooldown | closed |
@@ -58,7 +58,7 @@ created: 2026-11-26
 | T-81-05-05 | EoP | BOLA getConnection | mitigate | getConnection.ts:18-21 (doctorUserId === gate.userId, иначе not_found); актор из gate | closed |
 | T-81-05-06 | Spoofing | создание пользователя пациента | mitigate | В convex/doctor/connect/** нет signIn/createVerificationCode, не пишется users/authAccounts/authSessions | closed |
 | T-81-05-07 | DoS | регрессия входа | mitigate | convex/WhatsAppOTP.ts:22-38 (otpSend/otpSendGlobal и fail(code) сохранены); UAT 81-13 шаг 5 | closed |
-| T-81-05-08 | Info Disclosure | номер в ключе лимитера | mitigate | Тот же дефект, что T-81-02-07: codeHash.ts:34-36 неподсоленный SHA-256 | OPEN |
+| T-81-05-08 | Info Disclosure | номер в ключе лимитера | mitigate | Дефект устранён (81-14..81-22): тот же HMAC-ключ phoneLimiterKey (codeHash.ts:29-31), используется в startPhone.ts:40; тест подмены секрета startPhone.test.ts:215 (пустой секрет -> rate_limited без списаний) | closed |
 | T-81-06-01 | Info Disclosure | перебор 5-значного кода | mitigate | redeemPatientCode.ts:21-35 (observerCodeGlobal/Redeem/Guess, без throws, ok:false не откатывает), нейтральный not_found | closed |
 | T-81-06-02 | EoP | BOLA cancel/listPending | mitigate | cancel.ts:20-22 (row.doctorUserId, иначе not_found); listPending.ts:25-27 индекс byDoctorUserId | closed |
 | T-81-06-03 | Info Disclosure | номер в списке | mitigate | listPending.ts:50-56 (только phoneMasked); pii.test.ts | closed |
@@ -85,7 +85,7 @@ created: 2026-11-26
 | T-81-10-01 | EoP | все doctor/connect функции | mitigate | convex/doctor/connect/gate.test.ts (матрица 6 функций x 6 акторов); builders verifiedDoctorMutation/doctorQuery, doctorGate.check.mjs | closed |
 | T-81-10-02 | EoP | обход согласия | mitigate | convex/doctor/connect/consent.test.ts | closed |
 | T-81-10-03 | Info Disclosure | PII в ответах/аудите/расписании | mitigate | convex/connect/pii.test.ts:105-134 | closed |
-| T-81-10-04 | Info Disclosure | E.164 в ключе connectPhoneSend | mitigate | pii.test.ts:131-135 проверяет ключ == phoneLimiterKey, но сам ключ — неподсоленный SHA-256 (WR-02) | OPEN |
+| T-81-10-04 | Info Disclosure | E.164 в ключе connectPhoneSend | mitigate | pii.test.ts:131-167: ключ == HMAC phoneLimiterKey, формат /^[0-9a-f]{64}$/, не равен старому SHA-256("connect:"+E164), меняется при смене секрета; секрет в репозитории только тестовый в vitest.config.ts:11 (test.env) | closed |
 | T-81-10-05 | EoP | публичные redeemCode/cancelRequest | accept | См. журнал принятых рисков R-03 | closed |
 | T-81-11-01 | Tampering | ввод номера и кодов | mitigate | TD lib/validation.ts:63-73, app/actions/connect.ts:62,102,117,129; сервер повторно нормализует (startPhone.ts:20-26) | closed |
 | T-81-11-02 | Tampering | дрейф контракта | mitigate | TD lib/convexApi.manifest.json (23 функции), lib/convexApi.test.ts; CalYo package.json check:doctorApi; 81-13-SUMMARY: doctorApiContract OK | closed |
@@ -109,30 +109,35 @@ created: 2026-11-26
 
 ## Открытые угрозы (OPEN)
 
-Все три относятся к одному дефекту (ревью WR-02). Критичность средняя, порог block_on: high не достигнут, поэтому фазу формально не блокируют, но заявленная мера не закрывает угрозу по существу.
+Нет. T-81-02-07, T-81-05-08, T-81-10-04 закрыты гэп-планами 81-14..81-22 (повторный аудит 2026-11-26).
 
-| Threat ID | Что заявлено | Что найдено | Файлы |
-|-----------|--------------|-------------|-------|
-| T-81-02-07, T-81-05-08, T-81-10-04 | «Открытый номер ключом быть не может», ключ SHA-256 hex от `connect:+E.164` | `phoneLimiterKey` = `sha256Hex("connect:" + e164)` без секрета (convex/connect/utils/codeHash.ts:34-36). Пространство E.164 для 11 стран мало (около 10^10 на код страны), поэтому по строкам таблицы rateLimits (хранятся бессрочно) номера восстанавливаются перебором. Формально открытого номера нет, фактически это псевдонимизация. pii.test.ts проверяет только отсутствие подстрок номера и равенство ключа функции, а не стойкость | convex/connect/utils/codeHash.ts, convex/rateLimit.ts:94-101, convex/doctor/connect/startPhone.ts:42, convex/connect/pii.test.ts:131-135 |
+Доказательства:
+- HMAC-SHA-256 с серверным секретом: convex/connect/utils/connectHmac.ts:21-59 (importKey raw, sign, ключ не кэшируется), домены "code", "phone", "guess".
+- Fail closed: connectHmac.ts:22-29 (нет секрета или короче 32 -> null, лог без значения секрета); startPhone.ts:40-44, redeemPatientCode.ts:26-29, observers/redeemCode.ts:78-81, confirmPhone.ts:66-70, issueCode.ts:24-34 отказывают значением до списания лимитов и без throw.
+- Секрет не утекает: grep CONNECT_HASH_SECRET по репозиторию (без .planning) даёт только чтение process.env в connectHmac.ts, комментарии, stubEnv в тестах и тестовое значение в vitest.config.ts:11. Значение боевого секрета не читалось (convex env get не выполнялся).
+- Тесты: vitest convex/connect, convex/doctor/connect, deleteUser, redeemCode, twilioWhatsApp: 17 файлов, 185/185; doctorGate.check и observerGate.check: OK.
 
-Рекомендованное закрытие: HMAC-SHA-256 с серверным секретом из env (`CONNECT_HASH_SECRET`) для `phoneLimiterKey` (и для `hashConnectCode`, см. R-02), либо принять риск явным решением владельца.
+Операционное условие (не угроза кода): CONNECT_HASH_SECRET (не короче 32 символов) должен быть задан в prod и dev deployment, иначе подключение врача отвечает отказом (fail closed). Ротация секрета обнуляет действующие коды (10 мин) и сбрасывает счётчики лимитов по номеру; приемлемо.
 
 ---
 
-## Предупреждения (не блокируют, вне реестра)
+## Предупреждения (повторный аудит 2026-11-26)
 
-| ID | Источник | Суть | Связь с реестром |
-|----|----------|------|------------------|
-| W-01 | WR-03 | `hashConnectCode` = SHA-256(connectionId:code) без секрета, 10^6 вариантов, перебор за миллисекунды при утечке строки | T-81-02-06 (принят, R-02) |
-| W-02 | WR-05 | convex/users/deleteUser.ts не затрагивает phoneConnections: полный номер третьего лица живёт до 30 дней после удаления врача, строки пациента висят до крона. Нарушает право на удаление данных, хотя срок ограничен кроном | T-81-09-01 (меру считаю закрытой по заявленному объёму: конвертация, отмена, истечение) |
-| W-03 | WR-04 | claimByPhone/convertConnection не перепроверяют статус врача (verified) за 30 дней ожидания: отозванный врач может создать запрос | Вне реестра (T-81-04-01 покрывает только отображение имени и OBS-02) |
-| W-04 | WR-01 | Гонка повторных sendCode: устаревший applySendResult стирает codeHash действующего кода (целостность, не обход проверки) | Вне реестра |
-| W-05 | WR-07 | fetch Twilio без таймаута | T-81-12-03 косвенно |
-| W-06 | WR-08, IN-01..05 | UX и согласованность, на безопасность не влияют | Вне реестра |
+| ID | Источник | Суть | Статус | Доказательство |
+|----|----------|------|--------|----------------|
+| W-01 | WR-03 | codeHash без секрета | закрыто | codeHash.ts:10-15 HMAC домена "code"; R-02 (принят) остаётся, риск офлайн-перебора по дампу снят секретом |
+| W-02 | WR-05 | deleteUser не чистил phoneConnections | закрыто | deleteUser.ts:116-151: (а) строки врача byDoctorUserId, (б) строки по linkId связей, (в) строки других врачей на подтверждённый номер владельца byPhone; без логов номера; deleteUser.test.ts |
+| W-03 | WR-04 | convertConnection не проверял статус врача | закрыто | convertConnection.ts:19-33: doctors byUserId, требует verified, clinicId, clinicRole, иначе строка удаляется и возврат "unavailable" без запроса, push и аудита; тесты claimByPhone.test.ts, matchExisting.test.ts (врач rejected) |
+| W-04 | WR-01 | гонка sendCode | закрыто | sendGeneration: startPhone.ts:63-86 инкремент; issueCode.ts:21 и applySendResult.ts:15 игнорируют устаревшее поколение; generation в args sendCode.ts (только id и число); sendCode.test.ts |
+| W-05 | WR-07 | fetch Twilio без таймаута | закрыто | twilioWhatsApp.ts:7,44-46,56-59,117-119 AbortController 15 с, clearTimeout в finally, AbortError -> UNKNOWN; twilioWhatsApp.test.ts:110 |
+| W-06 | WR-08, IN-01..05 | UX и согласованность | остаточное, вне реестра | WR-08 учтён (confirmPhone.ts:40-43 code_sending не тратит попытку и лимит); безопасность не затрагивает |
+| W-07 | ключ observerCodeGuess | ключ лимитера содержал открытый код (WR-02, observerId:code) | закрыто | redeemPatientCode.ts:26-34 и observers/redeemCode.ts:78-92 используют observerGuessKey (HMAC "guess", connectHmac.ts:62-67); rateLimit.ts:24-26; redeemPatientCode.test.ts:244, redeemCode.test.ts:316 (fail closed) |
+
+Остаточные: W-06 (UX). Инварианты гэп-кода проверены: `active` без согласия только через requestObservation (pending) в convertConnection.ts:35-53, redeemPatientCode.ts:45; номер и код не в аудите, args scheduler, ответах (pii.test.ts, sendCode.ts args { connectionId, generation }); throw в convex/doctor/connect/** после rateLimiter.limit отсутствует (grep: только комментарии), doctorGate.check OK.
 
 ## Неучтённые флаги (unregistered_flag)
 
-Разделы Threat Flags в 13 SUMMARY: новых поверхностей не заявлено (81-02..81-13 "нет новых поверхностей"). Неучтённых флагов нет.
+Threat Flags в 81-02..81-13, 81-14 и 81-22: новых поверхностей не заявлено. В SUMMARY 81-15..81-21 раздела Threat Flags нет. Новой поверхностью гэп-кода является только env CONNECT_HASH_SECRET (операционная зависимость, отражена в разделе OPEN, привязана к T-81-02-07 и T-81-05-08). Неучтённых флагов нет.
 
 ---
 
@@ -158,13 +163,23 @@ created: 2026-11-26
 
 Состав: 62 mitigate (59 закрыто, 3 открыто), 7 accept (7 закрыто). Реализация не изменялась.
 
+### Security Audit 2026-11-26 (после гэп-закрытия 81-14..81-22)
+
+| Метрика | Значение |
+|---------|----------|
+| Threats found | 69 |
+| Closed | 69 |
+| Open | 0 |
+
+Пересмотрены по коду три открытые угрозы (T-81-02-07, T-81-05-08, T-81-10-04): закрыты HMAC-SHA-256 с CONNECT_HASH_SECRET, fail closed. Остальные 66 не пересматривались, кроме проверки инвариантов гэп-кода (нет `active` без согласия, нет номера и кода в аудите, логах, args scheduler, ответах; нет throw после limit в convex/doctor/connect/**). Предупреждения W-01..W-05 и W-07 закрыты. Новых принятых рисков не добавлено. Реализация не изменялась. Прогон: vitest 185/185 (17 файлов), doctorGate и observerGate OK.
+
 ---
 
 ## Sign-Off
 
 - [x] Все угрозы имеют disposition (mitigate / accept / transfer)
 - [x] Принятые риски внесены в журнал
-- [ ] `threats_open: 0` подтверждён (открыто 3: T-81-02-07, T-81-05-08, T-81-10-04)
-- [ ] `status: verified` установлен
+- [x] `threats_open: 0` подтверждён
+- [x] `status: verified` установлен
 
-**Approval:** pending (3 открытые угрозы, одна причина: неподсоленный SHA-256 в ключе лимитера)
+**Approval:** verified 2026-11-26 (повторный аудит после гэп-закрытия). Условие деплоя: CONNECT_HASH_SECRET (>= 32 символов) задан в prod и dev.
