@@ -102,3 +102,21 @@ created: 2026-11-26
 - [x] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** автоматическая часть подписана 2026-11-26 (CalYo: vitest 234/234, tsc, eslint, check:doctorGate/doctorApi/observerGate/doctorData; TerenDesk: vitest 57/57, tsc, lint, build). Ручной UAT (Manual-Only Verifications) — pending, ждёт подтверждения пользователя.
+
+---
+
+## Гэп-закрытие 81-14…81-21 (81-22)
+
+| Пункт ревью / угроза | План | Тест или проверка | Статус |
+|----------------------|------|-------------------|--------|
+| T-81-02-07, T-81-05-08 (ключ лимитера `connectPhoneSend`) | 81-20 | `phoneLimiterKey` = `connectHmacHex("phone", e164)` (`codeHash.ts:30`); в `codeHash.ts` нет `crypto.subtle.digest`; `startPhone` отказывает при `phoneKey === null` до `rateLimiter.check` (`startPhone.ts:40-51`) | ✅ |
+| T-81-10-04 (стойкость ключа) | 81-20 | `convex/connect/pii.test.ts`: формат 64 hex, не равен SHA-256 от `connect:E164`, зависит от секрета; проверено мутацией (возврат SHA-256 роняет тест) | ✅ |
+| WR-02 / WR-03 (`hashConnectCode`, `phoneLimiterKey` без секрета) | 81-15, 81-20 | `connectHmac.test.ts`, `sendCode/startPhone/confirmPhone.test.ts`; fail closed без секрета | ✅ |
+| Ключ `observerCodeGuess` с открытым кодом | 81-21 | `observerGuessKey` в обоих путях, перекрёстный лимит 5+1; 6 новых тестов | ✅ |
+| WR-01 (гонка отправок) | 81-16 | поле `sendGeneration`, игнор устаревшего поколения | ✅ (ветка `catch` с повтором `sent` проверена только чтением кода: в convex-test нечем уронить мутацию) |
+| WR-04 (врач отозван за 30 дней) | 81-17 | `claimByPhone.test.ts`, `matchExisting.test.ts` | ✅ |
+| WR-05 (`deleteUser` не чистит `phoneConnections`) | 81-17 | `convex/users/deleteUser.test.ts` | ✅ |
+| WR-07 (таймаут Twilio) | 81-18, 81-20 | `twilioWhatsApp.test.ts` (14 999 / 15 000 мс), сквозной тест в `sendCode.test.ts` | ✅ |
+| WR-08 (ввод кода во время отправки) | 81-16, 81-19 | сервер: `code_sending` до лимита; UI: `codeBlocked`; `connectErrors.test.ts` | ✅ (ручная проверка поведения в браузере: шаг 3 UAT 81-22) |
+
+Автоматическая часть 2026-11-26: CalYo — vitest 272/272, tsc, `eslint .`, `check:doctorGate`, `check:doctorApi`, `observerGate`, `doctorData`; TerenDesk — vitest 58/58, tsc, lint, build.
