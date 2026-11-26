@@ -38,6 +38,10 @@ export default verifiedDoctorMutation({
     const isNew = existing === null;
 
     const phoneKey = await phoneLimiterKey(phone);
+    // Нет секрета: отказ значением до списания лимитов и до создания строки.
+    if (phoneKey === null) {
+      return { ok: false as const, code: "rate_limited" as const };
+    }
     const steps: { name: "connectNewNumbers" | "connectPhoneSend" | "connectGlobal"; key?: string }[] = [];
     if (isNew) steps.push({ name: "connectNewNumbers", key: ctx.gate.userId });
     steps.push({ name: "connectPhoneSend", key: phoneKey });

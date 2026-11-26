@@ -1,22 +1,17 @@
 // Фаза 81: хеши подключения пациента. Открытый код и номер в базе и в
-// строках компонента rate-limiter не хранятся.
+// строках компонента rate-limiter не хранятся. Оба значения считаются как
+// HMAC-SHA-256 с серверным секретом CONNECT_HASH_SECRET (connectHmac.ts):
+// без секрета перебор 6-значного кода или номера по дампу невозможен.
+// Без секрета функции возвращают null (fail closed), вызывающие отказывают значением.
 
-async function sha256Hex(input: string): Promise<string> {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(input),
-  );
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
+import { connectHmacHex } from "./connectHmac";
 
-// SHA-256 hex от `${connectionId}:${code}` (codeHash в phoneConnections).
+// HMAC от `${connectionId}:${code}` (codeHash в phoneConnections), домен "code".
 export async function hashConnectCode(
   connectionId: string,
   code: string,
-): Promise<string> {
-  return await sha256Hex(`${connectionId}:${code}`);
+): Promise<string | null> {
+  return await connectHmacHex("code", `${connectionId}:${code}`);
 }
 
 // Сравнение без раннего выхода по содержимому.
@@ -29,8 +24,8 @@ export function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-// Ключ лимитера connectPhoneSend: SHA-256 hex от `connect:${e164}`.
+// Ключ лимитера connectPhoneSend: HMAC от e164, домен "phone".
 // Строки rate-limiter бессрочны, открытый номер в них попасть не должен.
-export async function phoneLimiterKey(e164: string): Promise<string> {
-  return await sha256Hex(`connect:${e164}`);
+export async function phoneLimiterKey(e164: string): Promise<string | null> {
+  return await connectHmacHex("phone", e164);
 }

@@ -57,8 +57,10 @@ async function seedRow(
       expiresAt: NOW + DAY,
     });
     if (over.withCode !== false) {
+      const codeHash = await hashConnectCode(id, CODE);
+      if (codeHash === null) throw new Error("test secret missing");
       await ctx.db.patch(id, {
-        codeHash: await hashConnectCode(id, CODE),
+        codeHash,
         codeExpiresAt: NOW + 10 * MIN,
       });
     }
@@ -247,5 +249,30 @@ describe("confirmPhone", () => {
     expect(dump).not.toContain("7011234567");
     expect(dump).not.toContain(CODE);
     expect(dump).not.toContain(WRONG);
+  });
+
+  test("смена секрета инвалидирует выданный код: invalid_code, attempts 1", async () => {
+    const { t, d, as } = await setup();
+    const id = await seedRow(t, d.userId);
+    vi.stubEnv("CONNECT_HASH_SECRET", "other-connect-hash-secret-0123456789abcd");
+    try {
+      const r = await confirm(as, id, CODE);
+      expect(r).toMatchObject({ ok: false, code: "invalid_code" });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect((await getRow(t, id))?.attempts).toBe(1);
+  });
+
+  test("секрет убран: code_expired без throw, attempts не меняется", async () => {
+    const { t, d, as } = await setup();
+    const id = await seedRow(t, d.userId);
+    vi.stubEnv("CONNECT_HASH_SECRET", "");
+    try {
+      expect(await confirm(as, id, CODE)).toEqual({ ok: false, code: "code_expired" });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect((await getRow(t, id))?.attempts).toBe(0);
   });
 });

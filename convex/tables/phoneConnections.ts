@@ -4,7 +4,7 @@ import { v } from "convex/values";
 // Фаза 81: ожидающие подключения пациента по номеру (путь А).
 // Открытый код и номер в аудит и логи не попадают; полный номер (phone)
 // удаляется при конвертации в observerLinks, истечении и отмене (R-3, D-08).
-// Код хранится только как codeHash (SHA-256 от `${connectionId}:${code}`).
+// Код хранится только как codeHash (HMAC-SHA-256 с CONNECT_HASH_SECRET от `${connectionId}:${code}`).
 export const phoneConnectionStatusValidator = v.union(
   v.literal("awaiting_code"),
   v.literal("awaiting_install"),
@@ -28,7 +28,7 @@ export const phoneConnectionsFields = {
   sendState: phoneConnectionSendStateValidator,
   // OtpErrorCode из convex/utils/otpErrors.ts
   sendError: v.optional(v.string()),
-  // SHA-256 hex от `${connectionId}:${code}`; открытый код не хранится нигде.
+  // HMAC-SHA-256 (CONNECT_HASH_SECRET) от `${connectionId}:${code}`; открытый код не хранится нигде.
   codeHash: v.optional(v.string()),
   // Выдача + 10 минут.
   codeExpiresAt: v.optional(v.number()),

@@ -64,6 +64,10 @@ export default verifiedDoctorMutation({
 
     // (5) Сверка хеша.
     const candidate = await hashConnectCode(own._id, args.code);
+    // Нет секрета: значением, без throw и без изменения attempts (R9).
+    if (candidate === null) {
+      return { ok: false as const, code: "code_expired" as const };
+    }
     if (!safeEqual(candidate, own.codeHash)) {
       const attempts = own.attempts + 1;
       if (attempts >= MAX_ATTEMPTS) {

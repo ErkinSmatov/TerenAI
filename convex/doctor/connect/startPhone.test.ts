@@ -135,7 +135,9 @@ describe("startPhone", () => {
     for (let i = 1; i <= 20; i++) expect((await start(as, i)).ok).toBe(true);
     const r21 = await start(as, 21);
     expect(r21).toEqual({ ok: false, code: "rate_limited" });
-    expect(await remaining(t, "connectPhoneSend", await phoneLimiterKey(e164(21)))).toBe(3);
+    const key21 = await phoneLimiterKey(e164(21));
+    expect(key21).not.toBeNull();
+    expect(await remaining(t, "connectPhoneSend", key21 ?? undefined)).toBe(3);
     expect(await remaining(t, "connectGlobal")).toBe(200 - 20);
 
     // номер №1: 2-я и 3-я отправки идут без расхода connectNewNumbers
@@ -205,5 +207,22 @@ describe("getConnection", () => {
       { connectionId: r.connectionId },
     );
     expect(res.code).toBe("not_verified");
+  });
+
+  test("без секрета: rate_limited, строка не создана, лимиты не списаны, sendCode не запланирован", async () => {
+    const { t, as } = await setup();
+    const globalBefore = await remaining(t, "connectGlobal");
+    vi.stubEnv("CONNECT_HASH_SECRET", "");
+    try {
+      const r = await start(as, 1);
+      expect(r).toEqual({ ok: false, code: "rate_limited" });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(await rows(t)).toHaveLength(0);
+    expect(await scheduled(t)).toHaveLength(0);
+    expect(await remaining(t, "connectGlobal")).toBe(globalBefore);
+    // connectNewNumbers не списан: все 20 новых номеров проходят.
+    for (let i = 1; i <= 20; i++) expect((await start(as, i)).ok).toBe(true);
   });
 });
