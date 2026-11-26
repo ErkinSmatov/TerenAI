@@ -788,7 +788,7 @@ Plans:
 **Goal:** Врач видит всех своих пациентов со светофором состояния и открывает подробную карточку с данными.
 **Requirements**: DPAT-01, DPAT-02, DPAT-03, DPAT-04
 **Depends on:** Phase 79, Phase 80, Phase 81
-**Plans:** 0/TBD
+**Plans:** 14 plans
 
 **Success Criteria** (what must be TRUE):
 
@@ -797,6 +797,22 @@ Plans:
 3. Лента питания: блюда с КБЖУ и нормой; фото показываются, только если пациент разрешил
 4. Заметки врача к пациенту (видны только врачам клиники)
 5. Данные обновляются в реальном времени
+
+Plans:
+- [ ] 82-01-PLAN.md — утверждение порогов светофора (checkpoint) и модуль trafficLight; правка формулировок ROADMAP/REQUIREMENTS/UI-SPEC
+- [ ] 82-02-PLAN.md — схема doctorNotes, литералы аудита, раздел notes, фикстуры, [BLOCKING] convex dev --once
+- [ ] 82-03-PLAN.md — чистые модули: цель шагов 8000, тип приёма пищи, «Пациент №N», текст заметки
+- [ ] 82-04-PLAN.md — TerenDesk: проверка recharts (checkpoint), shadcn chart/textarea/progress/toggle-group, usePolling
+- [ ] 82-05-PLAN.md — дедуп аудита в шлюзе (accessPatient по разделам, событие списка)
+- [ ] 82-06-PLAN.md — заметки врача: create/update/remove, видимость по клинике, очистка в deleteUser
+- [ ] 82-07-PLAN.md — выборки: активные пациенты, входы светофора с бюджетом чтений, профиль
+- [ ] 82-08-PLAN.md — выборки: ряды графиков 7/30/90 и лента питания без фото
+- [ ] 82-09-PLAN.md — мутации doctor/patients/list и get, тесты BOLA, дедупа и noPhoto
+- [ ] 82-10-PLAN.md — TerenDesk: convexApi + манифест, Server Actions, русские подписи
+- [ ] 82-11-PLAN.md — TerenDesk: список пациентов со светофором и опросом
+- [ ] 82-12-PLAN.md — TerenDesk: графики, профиль, состояние
+- [ ] 82-13-PLAN.md — TerenDesk: лента питания и заметки
+- [ ] 82-14-PLAN.md — TerenDesk: карточка /patients/[id], опрос, экраны доступа, визуальная проверка (checkpoint)
 
 ### Phase 83: Алерты и уведомления врачу
 
