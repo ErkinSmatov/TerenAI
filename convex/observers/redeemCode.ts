@@ -10,6 +10,7 @@ import {
   type RedeemErrorCode,
 } from "@/lib/observers/linkStatus";
 import { requestObservation } from "./utils/requestObservation";
+import { observerGuessKey } from "../connect/utils/connectHmac";
 
 const CODE_FORMAT = /^\d{5}$/;
 
@@ -71,6 +72,14 @@ const redeemCode = mutation({
         return failure(REDEEM_ERRORS.notFound, supportsPending);
       }
 
+      // Ключ без открытого кода (HMAC, 81-21); тот же ключ в
+      // doctor/connect/redeemPatientCode, лимит пары общий. Без секрета отказ
+      // ДО лимитов (fail closed), legacy бросает Error как при неверном формате.
+      const guessKey = await observerGuessKey(observerId, code);
+      if (guessKey === null) {
+        return failure(REDEEM_ERRORS.notFound, supportsPending);
+      }
+
       // Три независимых лимита, все до поиска профиля:
       // - по observerId — ограничивает одного вызывающего;
       // - по паре (observerId, code) — повторы одного аккаунта против одного кода;
@@ -83,7 +92,7 @@ const redeemCode = mutation({
         throws: true,
       });
       await rateLimiter.limit(ctx, "observerCodeGuess", {
-        key: `${observerId}:${code}`,
+        key: guessKey,
         throws: true,
       });
 

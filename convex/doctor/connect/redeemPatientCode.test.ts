@@ -8,6 +8,9 @@ import {
   seedDoctorAccount,
   seedPhonePatient,
 } from "../../test.fixtures";
+import { api as appApi } from "../../_generated/api";
+import { rateLimiter } from "../../rateLimit";
+import { observerGuessKey } from "../../connect/utils/connectHmac";
 
 const api = anyApi.doctor.connect;
 type T = ReturnType<typeof makeTest>;
@@ -25,6 +28,8 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 async function setup() {
@@ -186,5 +191,59 @@ describe("redeemPatientCode", () => {
     await redeem(as, CODE);
     await redeem(as, "00000");
     expect((await links(t)).filter((l) => l.status === "active")).toHaveLength(0);
+  });
+
+  test("лимит пары общий: 5 через приложение + 1 через кабинет -> rate_limited", async () => {
+    const { as } = await setup();
+    for (let i = 0; i < 5; i++) {
+      expect(
+        await m(as, appApi.observers.redeemCode.default, {
+          code: "99999",
+          supportsPending: true,
+        }),
+      ).toMatchObject({ ok: false });
+    }
+    expect(await redeem(as, "99999")).toEqual({
+      ok: false,
+      code: "rate_limited",
+    });
+  });
+
+  test("лимит пары общий: 5 через кабинет + 1 через приложение -> исключение", async () => {
+    const { as } = await setup();
+    for (let i = 0; i < 5; i++) {
+      expect(await redeem(as, "99999")).toEqual({ ok: false, code: "not_found" });
+    }
+    await expect(
+      m(as, appApi.observers.redeemCode.default, {
+        code: "99999",
+        supportsPending: true,
+      }),
+    ).rejects.toThrow();
+  });
+
+  test("ключ observerCodeGuess: HMAC 64 hex без открытого кода", async () => {
+    const { d, as } = await setup();
+    const keys: unknown[] = [];
+    const original = rateLimiter.limit.bind(rateLimiter) as (...a: unknown[]) => unknown;
+    vi.spyOn(rateLimiter, "limit").mockImplementation(((...a: unknown[]) => {
+      if (a[1] === "observerCodeGuess") {
+        keys.push((a[2] as { key: string }).key);
+      }
+      return original(...a);
+    }) as never);
+    await redeem(as, "99999");
+    expect(keys).toEqual([await observerGuessKey(d.userId, "99999")]);
+    expect(String(keys[0])).toMatch(/^[0-9a-f]{64}$/);
+    expect(String(keys[0])).not.toContain("99999");
+  });
+
+  test("без секрета: rate_limited, лимитер не списан, связи нет", async () => {
+    const { t, as } = await setup();
+    const limit = vi.spyOn(rateLimiter, "limit");
+    vi.stubEnv("CONNECT_HASH_SECRET", "");
+    expect(await redeem(as, CODE)).toEqual({ ok: false, code: "rate_limited" });
+    expect(limit).not.toHaveBeenCalled();
+    expect(await links(t)).toHaveLength(0);
   });
 });
