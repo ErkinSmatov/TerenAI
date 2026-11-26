@@ -7,6 +7,7 @@ import { badges } from "./tables/badges";
 import { bloodPressureReadings } from "./tables/bloodPressureReadings";
 import { clinics } from "./tables/clinics";
 import { dailyAggregates } from "./tables/dailyAggregates";
+import { doctorNotes } from "./tables/doctorNotes";
 import { doctors } from "./tables/doctors";
 import { doctorSessions } from "./tables/doctorSessions";
 import { doctorTotp } from "./tables/doctorTotp";
@@ -32,6 +33,7 @@ export default defineSchema({
   bloodPressureReadings,
   clinics,
   dailyAggregates,
+  doctorNotes,
   doctors,
   doctorSessions,
   doctorTotp,

@@ -11,6 +11,7 @@ export const ACCESS_SECTIONS = [
   "steps",
   "weight",
   "history",
+  "notes",
 ] as const;
 
 export type AccessSection = (typeof ACCESS_SECTIONS)[number];

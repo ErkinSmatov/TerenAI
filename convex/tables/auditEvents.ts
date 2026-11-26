@@ -26,7 +26,13 @@ export const auditEventValidator = v.union(
   v.literal("connect_phone_confirmed"),
   v.literal("connect_link_created"),
   v.literal("connect_cancelled"),
-  v.literal("connect_matched")
+  v.literal("connect_matched"),
+  // Фаза 82: открытие списка пациентов (D-03) и операции с заметками (D-10).
+  // Текст заметок и значения не пишутся.
+  v.literal("patient_list_viewed"),
+  v.literal("note_created"),
+  v.literal("note_updated"),
+  v.literal("note_deleted")
 );
 
 // Строго заданный объект: свободных полей для данных нет.
@@ -38,6 +44,8 @@ export const auditMetaValidator = v.object({
   toRole: v.optional(clinicRoleValidator),
   fromStatus: v.optional(v.string()),
   toStatus: v.optional(v.string()),
+  // Число видимых строк списка, D-03; не медданные
+  rows: v.optional(v.number()),
 });
 
 export const auditEventsFields = {
@@ -51,4 +59,6 @@ export const auditEventsFields = {
 export const auditEvents = defineTable(auditEventsFields)
   .index("byActorUserIdAndAt", ["actorUserId", "at"])
   .index("byTargetUserIdAndAt", ["targetUserId", "at"])
-  .index("byEventAndAt", ["event", "at"]);
+  .index("byEventAndAt", ["event", "at"])
+  // Фаза 82: дедуп события списка (D-03)
+  .index("byActorUserIdAndEventAndAt", ["actorUserId", "event", "at"]);

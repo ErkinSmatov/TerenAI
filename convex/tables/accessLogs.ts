@@ -9,7 +9,8 @@ export const accessSectionValidator = v.union(
   v.literal("bloodPressure"),
   v.literal("steps"),
   v.literal("weight"),
-  v.literal("history")
+  v.literal("history"),
+  v.literal("notes")
 );
 
 // Фаза 79, D-06/D-07: журнал доступа врача к данным пациента.
