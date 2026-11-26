@@ -98,6 +98,53 @@ describe("sendTwilioWhatsAppCode", () => {
     expect(text).not.toContain(CODE);
   });
 
+  describe("таймаут (WR-07)", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function hangingFetch() {
+      return vi.fn<typeof fetch>(
+        (_url, init) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () =>
+              { reject(new DOMException("aborted", "AbortError")); },
+            );
+          }),
+      );
+    }
+
+    it("зависший запрос прерывается через 15 с -> UNKNOWN, без исключения", async () => {
+      vi.useFakeTimers();
+      vi.stubGlobal("fetch", hangingFetch());
+      let settled = false;
+      const promise = sendTwilioWhatsAppCode(PHONE, CODE).then((r) => {
+        settled = true;
+        return r;
+      });
+      await vi.advanceTimersByTimeAsync(14_999);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await promise).toEqual({ ok: false, code: "UNKNOWN" });
+      const text = loggedText();
+      expect(text).toContain("WhatsAppOTP timeout");
+      expect(text).not.toContain("7011234567");
+      expect(text).not.toContain(CODE);
+    });
+
+    it("201 -> ok, таймер снят, signal передан в fetch", async () => {
+      vi.useFakeTimers();
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(jsonResponse(201, {}));
+      vi.stubGlobal("fetch", fetchMock);
+      expect(await sendTwilioWhatsAppCode(PHONE, CODE)).toEqual({ ok: true });
+      expect(vi.getTimerCount()).toBe(0);
+      const init = fetchMock.mock.calls[0][1];
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+    });
+  });
+
   it("нет TWILIO_* -> SERVICE_UNAVAILABLE без fetch", async () => {
     vi.stubEnv("TWILIO_AUTH_TOKEN", "");
     const fetchMock = vi.fn();
