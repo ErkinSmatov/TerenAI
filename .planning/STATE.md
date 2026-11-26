@@ -4,12 +4,12 @@ milestone: v1.3
 milestone_name: milestone
 status: executing
 stopped_at: Phase 82 UI-SPEC verified (thresholds pending user approval)
-last_updated: "2026-11-26T21:47:15.734Z"
+last_updated: "2026-11-26T21:48:39.781Z"
 progress:
   total_phases: 26
   completed_phases: 14
   total_plans: 176
-  completed_plans: 158
+  completed_plans: 159
   percent: 54
 ---
 
@@ -25,7 +25,7 @@ See: .planning/PROJECT.md (updated 2026-08-05)
 ## Current Position
 
 Phase: 82 (terendesk) — EXECUTING
-Plan: 2 of 14
+Plan: 3 of 14
 Status: Ready to execute
 
 Next step: /gsd-discuss-phase 81
@@ -78,6 +78,7 @@ Progress: [█████████░] 90%
 | Phase 74 P06 | 15min | 2 tasks | 9 files |
 | Phase 79 P04 | 15m | 3 tasks | 7 files |
 | Phase 79 P11 | n/a | 2 tasks | 3 files |
+| Phase 82 P03 | 5min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -104,6 +105,7 @@ Recent decisions affecting current work:
 - [Phase 79]: A1 (79-03) подтверждено пользователем: пояс пациента = profiles.timezoneOffsetMinutes -> pushTokens -> 0, историю при смене пояса не пересчитываем
 - [Phase 79]: prod отложен пользователем для фазы 79 (prod-deferred): на prod ничего не выполнять; план 11 только на dev
 - [Phase 79]: 79-11: prod остаётся на шаге 1 схемы (recordedAt optional); шаг 2 на prod только после миграции и missing 0
+- [Phase 82]: 82-03: окна типа приёма пищи ±2 ч от слота (по умолчанию, ждёт утверждения)
 
 ### Roadmap Evolution
 
@@ -167,6 +169,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-26T21:47:15.721Z
+Last session: 2026-11-26T21:48:36.856Z
 Stopped at: Phase 82 UI-SPEC verified (thresholds pending user approval)
 Resume file: None
