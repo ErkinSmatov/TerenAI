@@ -760,6 +760,7 @@ Plans:
 5. Согласие пациента остаётся явным: без подтверждения в приложении доступ не открывается; отправка WhatsApp-кодов ограничена 20 новыми номерами в сутки на врача
 
 Plans:
+
 - [x] 81-01-PLAN.md — Wave 0: характеризационные тесты redeemCode, фикстуры пациентов, normalizePhone/phoneMask
 - [x] 81-02-PLAN.md — таблица phoneConnections, литералы аудита, лимитеры connect*, правило R9 doctorGate
 - [x] 81-03-PLAN.md — вынос ядра requestObservation из redeemCode, observerGate под новую структуру
@@ -799,19 +800,36 @@ Plans:
 5. Данные обновляются в реальном времени
 
 Plans:
+**Wave 1**
+
 - [ ] 82-01-PLAN.md — утверждение порогов светофора (checkpoint) и модуль trafficLight; правка формулировок ROADMAP/REQUIREMENTS/UI-SPEC
 - [ ] 82-02-PLAN.md — схема doctorNotes, литералы аудита, раздел notes, фикстуры, [BLOCKING] convex dev --once
 - [ ] 82-03-PLAN.md — чистые модули: цель шагов 8000, тип приёма пищи, «Пациент №N», текст заметки
 - [ ] 82-04-PLAN.md — TerenDesk: проверка recharts (checkpoint), shadcn chart/textarea/progress/toggle-group, usePolling
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 82-05-PLAN.md — дедуп аудита в шлюзе (accessPatient по разделам, событие списка)
 - [ ] 82-06-PLAN.md — заметки врача: create/update/remove, видимость по клинике, очистка в deleteUser
 - [ ] 82-07-PLAN.md — выборки: активные пациенты, входы светофора с бюджетом чтений, профиль
 - [ ] 82-08-PLAN.md — выборки: ряды графиков 7/30/90 и лента питания без фото
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 82-09-PLAN.md — мутации doctor/patients/list и get, тесты BOLA, дедупа и noPhoto
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 82-10-PLAN.md — TerenDesk: convexApi + манифест, Server Actions, русские подписи
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
 - [ ] 82-11-PLAN.md — TerenDesk: список пациентов со светофором и опросом
 - [ ] 82-12-PLAN.md — TerenDesk: графики, профиль, состояние
 - [ ] 82-13-PLAN.md — TerenDesk: лента питания и заметки
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
 - [ ] 82-14-PLAN.md — TerenDesk: карточка /patients/[id], опрос, экраны доступа, визуальная проверка (checkpoint)
 
 ### Phase 83: Алерты и уведомления врачу
