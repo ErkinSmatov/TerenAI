@@ -749,7 +749,7 @@ Plans:
 **Goal:** Врач подключает пациента к наблюдению без ссылок и QR: по номеру телефона (пациент диктует врачу WhatsApp-код, затем подтверждает наблюдение в приложении) или по коду пациента из приложения.
 **Requirements**: INVITE-01, INVITE-02, INVITE-03, INVITE-04, INVITE-05
 **Depends on:** Phase 78, Phase 80
-**Plans:** 13/22 plans complete (9 gap closure)
+**Plans:** 18/22 plans executed
 
 **Success Criteria** (what must be TRUE):
 
@@ -774,11 +774,11 @@ Plans:
 - [x] 81-12-PLAN.md — TerenDesk: раздел «Пациенты», мастер подключения, список, навигация
 - [x] 81-13-PLAN.md — полный прогон, деплой на dev, ручной UAT (WhatsApp, вход, push, путь Б)
 - [ ] 81-14-PLAN.md — gap: секрет CONNECT_HASH_SECRET в Convex dev (checkpoint), список вне объёма
-- [ ] 81-15-PLAN.md — gap: HMAC-ядро connectHmac с fail closed (WR-02/WR-03)
-- [ ] 81-16-PLAN.md — gap: поколение отправки sendGeneration (WR-01), code_sending в confirmPhone (WR-08)
-- [ ] 81-17-PLAN.md — gap: перепроверка врача в convertConnection (WR-04), очистка phoneConnections в deleteUser (WR-05)
-- [ ] 81-18-PLAN.md — gap: таймаут fetch Twilio (WR-07)
-- [ ] 81-19-PLAN.md — gap: TerenDesk, блокировка ввода кода до sent (WR-08)
+- [x] 81-15-PLAN.md — gap: HMAC-ядро connectHmac с fail closed (WR-02/WR-03)
+- [x] 81-16-PLAN.md — gap: поколение отправки sendGeneration (WR-01), code_sending в confirmPhone (WR-08)
+- [x] 81-17-PLAN.md — gap: перепроверка врача в convertConnection (WR-04), очистка phoneConnections в deleteUser (WR-05)
+- [x] 81-18-PLAN.md — gap: таймаут fetch Twilio (WR-07)
+- [x] 81-19-PLAN.md — gap: TerenDesk, блокировка ввода кода до sent (WR-08)
 - [ ] 81-20-PLAN.md — gap: HMAC для phoneLimiterKey и hashConnectCode, T-81-02-07/T-81-05-08/T-81-10-04
 - [ ] 81-21-PLAN.md — gap: HMAC-ключ observerCodeGuess в redeemCode и redeemPatientCode
 - [ ] 81-22-PLAN.md — gap: полный прогон, выкладка на dev, очистка rate-limiter, ручная проверка
