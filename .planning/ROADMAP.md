@@ -749,7 +749,7 @@ Plans:
 **Goal:** Врач подключает пациента к наблюдению без ссылок и QR: по номеру телефона (пациент диктует врачу WhatsApp-код, затем подтверждает наблюдение в приложении) или по коду пациента из приложения.
 **Requirements**: INVITE-01, INVITE-02, INVITE-03, INVITE-04, INVITE-05
 **Depends on:** Phase 78, Phase 80
-**Plans:** 21/22 plans executed
+**Plans:** 22/22 plans complete
 
 **Success Criteria** (what must be TRUE):
 
@@ -781,7 +781,7 @@ Plans:
 - [x] 81-19-PLAN.md — gap: TerenDesk, блокировка ввода кода до sent (WR-08)
 - [x] 81-20-PLAN.md — gap: HMAC для phoneLimiterKey и hashConnectCode, T-81-02-07/T-81-05-08/T-81-10-04
 - [x] 81-21-PLAN.md — gap: HMAC-ключ observerCodeGuess в redeemCode и redeemPatientCode
-- [ ] 81-22-PLAN.md — gap: полный прогон, выкладка на dev, очистка rate-limiter, ручная проверка
+- [x] 81-22-PLAN.md — gap: полный прогон, выкладка на dev, очистка rate-limiter, ручная проверка
 
 ### Phase 82: TerenDesk: список пациентов и карточка пациента
 
