@@ -7,7 +7,7 @@ export default defineConfig({
   },
   test: {
     environment: "edge-runtime",
-    include: ["convex/**/*.test.ts"],
+    include: ["convex/**/*.test.ts", "lib/**/*.test.ts"],
     env: { CONNECT_HASH_SECRET: "test-connect-hash-secret-0123456789abcdef" },
     server: { deps: { inline: ["convex-test"] } },
   },
