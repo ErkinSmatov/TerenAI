@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: milestone
-status: executing
-stopped_at: "Phase 81 context gathered (скоуп переписан: телефон + код)"
-last_updated: "2026-11-25T21:45:50.887Z"
+status: ready_to_plan
+stopped_at: Phase 81 complete (13/13) — ready to discuss Phase 999.1
+last_updated: 2026-11-26T11:36:40.547Z
 progress:
   total_phases: 26
   completed_phases: 13
   total_plans: 153
-  completed_plans: 135
+  completed_plans: 148
   percent: 50
 ---
 
@@ -20,13 +20,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-05)
 
 **Core value:** Пользователь фотографирует еду и через несколько секунд видит достоверные калории и БЖУ — без ручного ввода и поиска по базе.
-**Current focus:** Phase 81 — patient-connect
+**Current focus:** Phase 999.1 — follow up — phase 1 task 2/3 отложены (backlog) — ✓ closed 2026 08 21
 
 ## Current Position
 
-Phase: 81 (patient-connect) — EXECUTING
-Plan: 1 of 13
-Status: Executing Phase 81
+Phase: 999.1
+Plan: Not started
+Status: Ready to plan
 
 Next step: /gsd-discuss-phase 81
 
@@ -36,7 +36,7 @@ Progress: [█████████░] 90%
 
 **Velocity:**
 
-- Total plans completed: 92
+- Total plans completed: 105
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -54,6 +54,7 @@ Progress: [█████████░] 90%
 | 78 | 11 | - | - |
 | 79 | 11 | - | - |
 | 80 | 17 | - | - |
+| 81 | 13 | - | - |
 
 **Recent Trend:**
 
