@@ -14,6 +14,8 @@ export type SeedDoctorOpts = {
   platformAdmin?: boolean;
   // По умолчанию true: authAccounts provider "doctor-password".
   doctorAccount?: boolean;
+  // Присоединить врача к существующей клинике вместо создания новой.
+  clinicId?: Id<"clinics">;
 };
 
 export type SeededDoctor = {
@@ -44,8 +46,8 @@ export async function seedDoctorAccount(
         providerAccountId: opts.email,
       });
     }
-    let clinicId: Id<"clinics"> | undefined;
-    if (opts.withClinic) {
+    let clinicId: Id<"clinics"> | undefined = opts.clinicId;
+    if (!clinicId && opts.withClinic) {
       clinicId = await ctx.db.insert("clinics", {
         name: "Test Clinic",
         nameNormalized: "test clinic",
@@ -166,4 +168,188 @@ export async function seedPhonePatient(
 
 export function asSession(t: T, userId: Id<"users">, sessionId: Id<"authSessions">) {
   return t.withIdentity({ subject: userId + "|" + sessionId });
+}
+
+export type SeedPatientDataOpts = {
+  name?: string;
+  timezoneOffsetMinutes?: number;
+};
+
+const MACROS = { calories: 300, protein: 20, fat: 10, carbs: 30 };
+const MICROS = { score: 5, fiber: 3, sugar: 4, sodium: 200 };
+
+function dateKeyDaysAgo(now: number, daysAgo: number, tzOffsetMinutes: number) {
+  const local = new Date(now - daysAgo * DAY - tzOffsetMinutes * 60_000);
+  return local.toISOString().slice(0, 10);
+}
+
+// Пациент с полным набором данных для тестов TerenDesk (фаза 82).
+// Время относительно Date.now(): тесты ставят vi.setSystemTime.
+export async function seedPatientData(
+  t: T,
+  patientId: Id<"users">,
+  opts: SeedPatientDataOpts = {}
+): Promise<{
+  mealId: Id<"meals">;
+  photoStorageId: Id<"_storage">;
+  mealItemId: Id<"mealItems">;
+}> {
+  const tz = opts.timezoneOffsetMinutes ?? 0;
+  return await t.run(async (ctx) => {
+    const now = Date.now();
+    if (opts.name !== undefined) await ctx.db.patch(patientId, { name: opts.name });
+
+    const profileData = {
+      measurementSystem: "metric" as const,
+      sex: "female" as const,
+      birthDate: new Date(1990, 0, 15).getTime(),
+      height: 1.7,
+      weight: 70,
+      weeklyWorkouts: "3-5" as const,
+      activityLevel: "medium" as const,
+      liftingExperience: "none" as const,
+      cardioExperience: "beginner" as const,
+      goalTrack: "glucometer" as const,
+      glucometerType: "diabetes2" as const,
+      goal: "maintain" as const,
+      targetWeight: 70,
+      weightChangeRate: 0.5,
+      training: "cardio" as const,
+    };
+    const existing = await ctx.db
+      .query("profiles")
+      .withIndex("byUserId", (q) => q.eq("userId", patientId))
+      .first();
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        data: profileData,
+        timezoneOffsetMinutes: tz,
+      });
+    } else {
+      await ctx.db.insert("profiles", {
+        userId: patientId,
+        ...profilesConfig.defaultValues,
+        hasCompletedOnboarding: true,
+        data: profileData,
+        timezoneOffsetMinutes: tz,
+      });
+    }
+
+    const photoStorageId = await ctx.storage.store(new Blob(["x"]));
+    const eatenAt = now - 2 * 60 * 60 * 1000;
+    const mealId = await ctx.db.insert("meals", {
+      userId: patientId,
+      status: "done",
+      name: "Тестовое блюдо",
+      photoStorageId,
+      confirmedItems: [{ name: "rice", nameRu: "рис", grams: 150 }],
+      totalMacros: MACROS,
+      eatenAt,
+    });
+    await ctx.db.insert("meals", {
+      userId: patientId,
+      status: "deleted",
+      name: "Удалённое блюдо",
+      confirmedItems: [{ name: "apple", grams: 100 }],
+      totalMacros: MACROS,
+      eatenAt: now - 3 * 60 * 60 * 1000,
+    });
+
+    const foodId = await ctx.db.insert("foods", {
+      identity: { source: "off", id: "test-food" },
+      name: { en: "rice", ru: "рис" },
+      macroNutrients: { protein: 7, fat: 1, carbs: 80 },
+      nutrients: {},
+      hasEmbedding: false,
+    });
+    const zeros = (keys: string[]) =>
+      Object.fromEntries(keys.map((k) => [k, 0]));
+    const mealItemId = await ctx.db.insert("mealItems", {
+      mealId,
+      foodId,
+      grams: 150,
+      macrosPer100g: { calories: 130, protein: 2.7, fat: 0.3, carbs: 28 },
+      microsPer100g: MICROS,
+      nutrientsPer100g: {
+        carbs: zeros(["total", "net", "fiber", "sugar"]),
+        fats: zeros([
+          "total",
+          "saturated",
+          "monounsaturated",
+          "polyunsaturated",
+          "trans",
+          "cholesterol",
+        ]),
+        protein: zeros(["total", "leucine", "isoleucine", "valine", "tryptophan"]),
+        vitamins: zeros(["a", "b12", "b9", "c", "d", "e", "k"]),
+        minerals: zeros([
+          "sodium",
+          "potassium",
+          "magnesium",
+          "calcium",
+          "iron",
+          "zinc",
+        ]),
+        other: zeros(["water", "caffeine", "alcohol"]),
+      } as never,
+    });
+
+    const HOUR = 60 * 60 * 1000;
+    const glucose: [number, "mmol/L" | "mg/dL", number][] = [
+      [5.4, "mmol/L", 1],
+      [6.1, "mmol/L", 5],
+      [110, "mg/dL", 9],
+    ];
+    for (const [value, unit, hoursAgo] of glucose) {
+      await ctx.db.insert("glucoseReadings", {
+        userId: patientId,
+        value,
+        unit,
+        recordedAt: now - hoursAgo * HOUR,
+        source: "manual",
+      });
+    }
+    for (const hoursAgo of [2, 26]) {
+      await ctx.db.insert("bloodPressureReadings", {
+        userId: patientId,
+        systolic: 120,
+        diastolic: 80,
+        pulse: 70,
+        recordedAt: now - hoursAgo * HOUR,
+      });
+    }
+    for (const daysAgo of [1, 3]) {
+      await ctx.db.insert("weightEntries", {
+        userId: patientId,
+        weight: 70 + daysAgo * 0.1,
+        recordedAt: now - daysAgo * DAY,
+      });
+    }
+    for (const daysAgo of [0, 1, 2]) {
+      const date = dateKeyDaysAgo(now, daysAgo, tz);
+      await ctx.db.insert("movementData", {
+        userId: patientId,
+        date,
+        steps: 5000 + daysAgo * 100,
+        activeEnergyKcal: 200,
+        distanceMeters: 4000,
+      });
+      await ctx.db.insert("dailyAggregates", {
+        userId: patientId,
+        date,
+        timezoneOffsetMinutes: tz,
+        mealsCount: 1,
+        calories: MACROS.calories,
+        protein: MACROS.protein,
+        carbs: MACROS.carbs,
+        fat: MACROS.fat,
+        steps: 5000 + daysAgo * 100,
+        activeEnergyKcal: 200,
+        distanceMeters: 4000,
+        updatedAt: now,
+      });
+    }
+
+    return { mealId, photoStorageId, mealItemId };
+  });
 }
