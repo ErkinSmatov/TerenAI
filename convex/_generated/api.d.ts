@@ -42,6 +42,7 @@ import type * as connect_claimByPhone from "../connect/claimByPhone.js";
 import type * as connect_expirePhoneConnections from "../connect/expirePhoneConnections.js";
 import type * as connect_utils_claimHook from "../connect/utils/claimHook.js";
 import type * as connect_utils_codeHash from "../connect/utils/codeHash.js";
+import type * as connect_utils_connectHmac from "../connect/utils/connectHmac.js";
 import type * as connect_utils_convertConnection from "../connect/utils/convertConnection.js";
 import type * as connect_utils_findPatientByPhone from "../connect/utils/findPatientByPhone.js";
 import type * as connect_utils_lifecycle from "../connect/utils/lifecycle.js";
@@ -257,6 +258,7 @@ declare const fullApi: ApiFromModules<{
   "connect/expirePhoneConnections": typeof connect_expirePhoneConnections;
   "connect/utils/claimHook": typeof connect_utils_claimHook;
   "connect/utils/codeHash": typeof connect_utils_codeHash;
+  "connect/utils/connectHmac": typeof connect_utils_connectHmac;
   "connect/utils/convertConnection": typeof connect_utils_convertConnection;
   "connect/utils/findPatientByPhone": typeof connect_utils_findPatientByPhone;
   "connect/utils/lifecycle": typeof connect_utils_lifecycle;
