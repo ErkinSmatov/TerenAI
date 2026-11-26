@@ -63,6 +63,7 @@ export default verifiedDoctorMutation({
     const now = Date.now();
     const phoneMasked = maskPhoneForDoctor(phone);
     let connectionId;
+    const generation = (existing?.sendGeneration ?? 0) + 1;
     if (existing === null) {
       connectionId = await ctx.db.insert("phoneConnections", {
         doctorUserId: ctx.gate.userId,
@@ -70,6 +71,7 @@ export default verifiedDoctorMutation({
         phoneMasked,
         status: "awaiting_code",
         sendState: "sending",
+        sendGeneration: generation,
         attempts: 0,
         createdAt: now,
         expiresAt: now + DAY_MS,
@@ -78,6 +80,7 @@ export default verifiedDoctorMutation({
       connectionId = existing._id;
       await ctx.db.patch(existing._id, {
         sendState: "sending",
+        sendGeneration: generation,
         sendError: undefined,
         codeHash: undefined,
         codeExpiresAt: undefined,
@@ -93,6 +96,7 @@ export default verifiedDoctorMutation({
     });
     await ctx.scheduler.runAfter(0, internal.doctor.connect.sendCode.default, {
       connectionId,
+      generation,
     });
     return { ok: true as const, connectionId, phoneMasked };
   },

@@ -40,6 +40,8 @@ export const phoneConnectionsFields = {
   // awaiting_patient: конвертация + PENDING_EXPIRY_MS; expired: + 7 дней показа.
   expiresAt: v.number(),
   linkId: v.optional(v.id("observerLinks")),
+  // Номер текущей отправки кода (WR-01); результаты прежних поколений игнорируются.
+  sendGeneration: v.optional(v.number()),
 };
 
 export const phoneConnections = defineTable(phoneConnectionsFields)

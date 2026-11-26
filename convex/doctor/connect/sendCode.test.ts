@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { anyApi } from "convex/server";
 import type { Id } from "../../_generated/dataModel";
 import { makeTest } from "../../test.setup";
-import { seedDoctorAccount } from "../../test.fixtures";
+import { asSession, seedDoctorAccount } from "../../test.fixtures";
 import {
   hashConnectCode,
   phoneLimiterKey,
@@ -129,6 +129,110 @@ describe("sendCode", () => {
     expect(row?.sendState).toBe("failed");
     expect(row?.sendError).toBe("CHANNEL_UNREACHABLE");
     expect(row?.codeHash).toBeUndefined();
+  });
+
+  describe("поколения отправки (WR-01)", () => {
+    const issue = (
+      t: ReturnType<typeof makeTest>,
+      id: Id<"phoneConnections">,
+      generation?: number,
+    ) =>
+      t.mutation(anyApi.doctor.connect.issueCode.default as never, {
+        connectionId: id,
+        generation,
+      } as never) as Promise<{ phone: string; code: string } | null>;
+    const apply = (
+      t: ReturnType<typeof makeTest>,
+      id: Id<"phoneConnections">,
+      args: Record<string, unknown>,
+    ) =>
+      t.mutation(anyApi.doctor.connect.applySendResult.default as never, {
+        connectionId: id,
+        ...args,
+      } as never);
+    const setGeneration = (
+      t: ReturnType<typeof makeTest>,
+      id: Id<"phoneConnections">,
+      sendGeneration: number | undefined,
+    ) =>
+      t.run(async (ctx) => {
+        await ctx.db.patch(id, { sendGeneration });
+      });
+    const get = (t: ReturnType<typeof makeTest>, id: Id<"phoneConnections">) =>
+      t.run(async (ctx) => await ctx.db.get(id));
+
+    test("issueCode прежнего поколения возвращает null и ничего не меняет", async () => {
+      const { t, connectionId } = await seedRow();
+      await setGeneration(t, connectionId, 2);
+      const fresh = await issue(t, connectionId, 2);
+      expect(fresh).not.toBeNull();
+      const before = await get(t, connectionId);
+      expect(await issue(t, connectionId, 1)).toBeNull();
+      expect(await get(t, connectionId)).toEqual(before);
+    });
+
+    test("applySendResult прежнего поколения не меняет строку; совпадающего работает", async () => {
+      const { t, connectionId } = await seedRow();
+      await setGeneration(t, connectionId, 2);
+      await issue(t, connectionId, 2);
+      const before = await get(t, connectionId);
+      await apply(t, connectionId, { sendState: "failed", sendError: "UNKNOWN", generation: 1 });
+      expect(await get(t, connectionId)).toEqual(before);
+      await apply(t, connectionId, { sendState: "sent", generation: 2 });
+      expect((await get(t, connectionId))?.sendState).toBe("sent");
+      await apply(t, connectionId, { sendState: "failed", sendError: "UNKNOWN", generation: 2 });
+      const row = await get(t, connectionId);
+      expect(row?.sendState).toBe("failed");
+      expect(row?.codeHash).toBeUndefined();
+    });
+
+    test("legacy: строка без sendGeneration и вызовы без generation работают", async () => {
+      const { t, connectionId } = await seedRow();
+      expect(await issue(t, connectionId)).not.toBeNull();
+      await apply(t, connectionId, { sendState: "sent" });
+      expect((await get(t, connectionId))?.sendState).toBe("sent");
+    });
+
+    test("гонка: запоздавший failed первой отправки не стирает код второй", async () => {
+      const t = makeTest();
+      const doc = await seedDoctorAccount(t, {
+        email: "d@x.kz",
+        twoFactor: "valid",
+        withClinic: true,
+      });
+      const as = asSession(t, doc.userId, doc.sessionId);
+      const start = () =>
+        as.mutation(
+          anyApi.doctor.connect.startPhone.default as never,
+          { country: "KZ", phone: "8 701 123 45 67" } as never,
+        ) as unknown as Promise<{ connectionId: Id<"phoneConnections"> }>;
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(new Response("{}", { status: 201 }));
+      vi.stubGlobal("fetch", fetchMock);
+
+      const r1 = await start();
+      const id = r1.connectionId;
+      // Код поколения 1 выдан, ответ Twilio ещё не пришёл.
+      expect(await issue(t, id, 1)).not.toBeNull();
+      const r2 = await start();
+      expect(r2.connectionId).toBe(id);
+      expect((await get(t, id))?.sendGeneration).toBe(2);
+
+      await t.finishAllScheduledFunctions(vi.runAllTimers);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const init = fetchMock.mock.calls[0][1] as { body: URLSearchParams };
+      const code2 = init.body.get("CustomCode") ?? "";
+      let row = await get(t, id);
+      expect(row?.sendState).toBe("sent");
+      expect(row?.codeHash).toBe(await hashConnectCode(id, code2));
+
+      // Запоздавший 429 первой отправки.
+      await apply(t, id, { sendState: "failed", sendError: "RATE_LIMITED", generation: 1 });
+      row = await get(t, id);
+      expect(row?.sendState).toBe("sent");
+      expect(row?.codeHash).toBe(await hashConnectCode(id, code2));
+    });
   });
 
   test("не awaiting_code: fetch не вызывается", async () => {
