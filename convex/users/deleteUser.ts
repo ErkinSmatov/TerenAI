@@ -2,7 +2,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation } from "../_generated/server";
 import { internal } from "../_generated/api";
 import { PURGE_BATCH, purgeBatch, type PurgeTarget } from "./purgeUserRows";
-import type { Id } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import logError from "@/lib/utils/logError";
 
 const deleteUser = mutation({
@@ -11,6 +11,9 @@ const deleteUser = mutation({
     if (userId === null) {
       throw new Error("Unauthorized");
     }
+
+    // Номер нужен до удаления: сам документ удаляется в самом конце.
+    const user = await ctx.db.get(userId);
 
     const profiles = await ctx.db
       .query("profiles")
@@ -109,14 +112,52 @@ const deleteUser = mutation({
       .query("observerLinks")
       .withIndex("byObserverId", (q) => q.eq("observerId", userId))
       .collect();
-    for (const link of observedLinks) {
-      await ctx.db.delete(link._id);
-    }
-
     const observingLinks = await ctx.db
       .query("observerLinks")
       .withIndex("byPatientId", (q) => q.eq("patientId", userId))
       .collect();
+
+    // Фаза 81, WR-05 (D-08): ожидающие подключения хранят полный номер
+    // третьего лица; чистим их вместе с аккаунтом. Номер не логируем.
+    const deletedConnectionIds = new Set<Id<"phoneConnections">>();
+    const deleteConnectionOnce = async (row: Doc<"phoneConnections">) => {
+      if (deletedConnectionIds.has(row._id)) return;
+      deletedConnectionIds.add(row._id);
+      await ctx.db.delete(row._id);
+    };
+    // (а) пользователь как врач: все его строки.
+    const doctorConnections = await ctx.db
+      .query("phoneConnections")
+      .withIndex("byDoctorUserId", (q) => q.eq("doctorUserId", userId))
+      .collect();
+    for (const row of doctorConnections) {
+      await deleteConnectionOnce(row);
+    }
+    // (б) строки, привязанные к связям пользователя (пациент и наблюдатель).
+    for (const link of [...observingLinks, ...observedLinks]) {
+      const linked = await ctx.db
+        .query("phoneConnections")
+        .withIndex("byLinkId", (q) => q.eq("linkId", link._id))
+        .collect();
+      for (const row of linked) {
+        await deleteConnectionOnce(row);
+      }
+    }
+    // (в) строки других врачей на подтверждённый номер владельца.
+    if (user?.phone !== undefined && user.phoneVerificationTime !== undefined) {
+      const ownPhone = user.phone;
+      const byPhone = await ctx.db
+        .query("phoneConnections")
+        .withIndex("byPhone", (q) => q.eq("phone", ownPhone))
+        .collect();
+      for (const row of byPhone) {
+        await deleteConnectionOnce(row);
+      }
+    }
+
+    for (const link of observedLinks) {
+      await ctx.db.delete(link._id);
+    }
     for (const link of observingLinks) {
       await ctx.db.delete(link._id);
     }
