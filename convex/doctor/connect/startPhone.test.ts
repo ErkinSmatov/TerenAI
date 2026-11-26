@@ -71,7 +71,22 @@ describe("startPhone", () => {
     expect(await scheduled(t)).toHaveLength(0);
   });
 
-  test("успех: строка, маска, scheduler с { connectionId }, аудит без номера", async () => {
+  test("повтор для той же строки: sendGeneration 2 и задание с generation 2", async () => {
+    const { t, as } = await setup();
+    const r1 = await start(as, 1);
+    const r2 = await start(as, 1);
+    expect(r2.connectionId).toBe(r1.connectionId);
+    const all = await rows(t);
+    expect(all).toHaveLength(1);
+    expect(all[0].sendGeneration).toBe(2);
+    const sch = await scheduled(t);
+    expect(sch.map((s): unknown => s.args)).toEqual([
+      [{ connectionId: r1.connectionId, generation: 1 }],
+      [{ connectionId: r1.connectionId, generation: 2 }],
+    ]);
+  });
+
+  test("успех: строка, маска, scheduler с { connectionId, generation }, аудит без номера", async () => {
     const { t, d, as } = await setup();
     const r = await m(as, api.startPhone.default, {
       country: "KZ",
@@ -86,10 +101,11 @@ describe("startPhone", () => {
       sendState: "sending",
       phone: "+77011234567",
       attempts: 0,
+      sendGeneration: 1,
     });
     const sch = await scheduled(t);
     expect(sch).toHaveLength(1);
-    expect(sch[0].args).toEqual([{ connectionId: r.connectionId }]);
+    expect(sch[0].args).toEqual([{ connectionId: r.connectionId, generation: 1 }]);
     const audits = await t.run(
       async (ctx) => await ctx.db.query("auditEvents").collect(),
     );
