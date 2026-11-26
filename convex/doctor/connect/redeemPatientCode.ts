@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { rateLimiter } from "../../rateLimit";
 import { requestObservation } from "../../observers/utils/requestObservation";
+import { observerGuessKey } from "../../connect/utils/connectHmac";
 import { verifiedDoctorMutation, writeAudit } from "../gateway";
 
 const CODE_FORMAT = /^\d{5}$/;
@@ -20,11 +21,17 @@ export default verifiedDoctorMutation({
     }
 
     const doctorId = ctx.gate.userId;
+    // Ключ без открытого кода (HMAC, 81-21), общий с observers/redeemCode.
+    // Без секрета отказ до списания лимитов, без throw (R9).
+    const guessKey = await observerGuessKey(doctorId, code);
+    if (guessKey === null) {
+      return { ok: false as const, code: "rate_limited" as const };
+    }
     const limits = [
       await rateLimiter.limit(ctx, "observerCodeGlobal"),
       await rateLimiter.limit(ctx, "observerCodeRedeem", { key: doctorId }),
       await rateLimiter.limit(ctx, "observerCodeGuess", {
-        key: `${doctorId}:${code}`,
+        key: guessKey,
       }),
     ];
     if (limits.some((r) => !r.ok)) {

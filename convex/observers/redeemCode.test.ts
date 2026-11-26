@@ -5,6 +5,8 @@ import type { Id } from "../_generated/dataModel";
 import { api } from "../_generated/api";
 import { makeTest } from "../test.setup";
 import { asSession, seedAppUser, seedPhonePatient } from "../test.fixtures";
+import { rateLimiter } from "../rateLimit";
+import { observerGuessKey } from "../connect/utils/connectHmac";
 import {
   DECLINE_COOLDOWN_MS,
   PENDING_EXPIRY_MS,
@@ -26,6 +28,8 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 async function setup(opts: { pushToken?: boolean } = { pushToken: true }) {
@@ -285,5 +289,41 @@ describe("redeemCode: потолок и лимиты", () => {
         supportsPending: true,
       })
     ).rejects.toThrow();
+  });
+
+  test("ключ observerCodeGuess: HMAC 64 hex без открытого кода (81-21)", async () => {
+    const { t, observer } = await setup();
+    const keys: unknown[] = [];
+    const original = rateLimiter.limit.bind(rateLimiter) as (...a: unknown[]) => unknown;
+    vi.spyOn(rateLimiter, "limit").mockImplementation(((...a: unknown[]) => {
+      if (a[1] === "observerCodeGuess") {
+        keys.push((a[2] as { key: string }).key);
+      }
+      return original(...a);
+    }) as never);
+    await asUser(t, observer).mutation(api.observers.redeemCode.default, {
+      code: "99999",
+      supportsPending: true,
+    });
+    expect(keys).toEqual([await observerGuessKey(observer.userId, "99999")]);
+    expect(String(keys[0])).toMatch(/^[0-9a-f]{64}$/);
+    expect(String(keys[0])).not.toContain("99999");
+  });
+
+  test("без секрета: отказ до лимитов (новый клиент notFound, legacy бросает)", async () => {
+    const { t, observer } = await setup();
+    const limit = vi.spyOn(rateLimiter, "limit");
+    vi.stubEnv("CONNECT_HASH_SECRET", "");
+    const me = asUser(t, observer);
+    expect(
+      await me.mutation(api.observers.redeemCode.default, {
+        code: CODE,
+        supportsPending: true,
+      })
+    ).toEqual({ ok: false, error: REDEEM_ERRORS.notFound });
+    await expect(
+      me.mutation(api.observers.redeemCode.default, { code: CODE })
+    ).rejects.toThrow("Code not found");
+    expect(limit).not.toHaveBeenCalled();
   });
 });
