@@ -21,6 +21,11 @@ afterEach(() => {
 
 type T = ReturnType<typeof makeTest>;
 
+function needDoctorId(d: { doctorId?: Id<"doctors"> }): Id<"doctors"> {
+  if (d.doctorId === undefined) throw new Error("seed: нет doctorId");
+  return d.doctorId;
+}
+
 async function seedRow(
   t: T,
   doctorUserId: Id<"users">,
@@ -121,6 +126,63 @@ describe("claimByPhone", () => {
     expect(await claim(t, p.userId)).toEqual({ claimed: 1 });
     expect(await claim(t, p.userId)).toEqual({ claimed: 0 });
     expect(await t.run(async (ctx) => await ctx.db.query("observerLinks").collect())).toHaveLength(1);
+  });
+
+  describe("WR-04: врач перестал проходить шлюз", () => {
+    async function expectSilentDrop(
+      t: T,
+      patientId: Id<"users">,
+      rowId: Id<"phoneConnections">,
+    ) {
+      expect(await claim(t, patientId)).toEqual({ claimed: 0 });
+      expect(await t.run(async (ctx) => await ctx.db.get(rowId))).toBeNull();
+      expect(await t.run(async (ctx) => await ctx.db.query("observerLinks").collect())).toHaveLength(0);
+      expect(await scheduled(t)).toHaveLength(0);
+    }
+
+    test("врач rejected", async () => {
+      const t = makeTest();
+      const d = await seedDoctorAccount(t, { email: "d@x.kz", withClinic: true });
+      const p = await seedPhonePatient(t, PHONE, { verified: true, pushToken: true });
+      const rowId = await seedRow(t, d.userId, "awaiting_install");
+      await t.run(async (ctx) => {
+        await ctx.db.patch(needDoctorId(d), { status: "rejected" });
+      });
+      await expectSilentDrop(t, p.userId, rowId);
+    });
+
+    test("врач pending", async () => {
+      const t = makeTest();
+      const d = await seedDoctorAccount(t, { email: "d@x.kz", withClinic: true });
+      const p = await seedPhonePatient(t, PHONE, { verified: true, pushToken: true });
+      const rowId = await seedRow(t, d.userId, "awaiting_install");
+      await t.run(async (ctx) => {
+        await ctx.db.patch(needDoctorId(d), { status: "pending" });
+      });
+      await expectSilentDrop(t, p.userId, rowId);
+    });
+
+    test("врач без clinicId", async () => {
+      const t = makeTest();
+      const d = await seedDoctorAccount(t, { email: "d@x.kz", withClinic: true });
+      const p = await seedPhonePatient(t, PHONE, { verified: true, pushToken: true });
+      const rowId = await seedRow(t, d.userId, "awaiting_install");
+      await t.run(async (ctx) => {
+        await ctx.db.patch(needDoctorId(d), { clinicId: undefined });
+      });
+      await expectSilentDrop(t, p.userId, rowId);
+    });
+
+    test("строка doctors удалена", async () => {
+      const t = makeTest();
+      const d = await seedDoctorAccount(t, { email: "d@x.kz", withClinic: true });
+      const p = await seedPhonePatient(t, PHONE, { verified: true, pushToken: true });
+      const rowId = await seedRow(t, d.userId, "awaiting_install");
+      await t.run(async (ctx) => {
+        await ctx.db.delete(needDoctorId(d));
+      });
+      await expectSilentDrop(t, p.userId, rowId);
+    });
   });
 
   test("пользователь-врач -> claimed 0", async () => {
