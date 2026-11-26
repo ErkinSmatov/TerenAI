@@ -8,6 +8,7 @@ import {
   seedDoctorAccount,
   seedPhonePatient,
 } from "../../test.fixtures";
+import { rateLimiter } from "../../rateLimit";
 import { hashConnectCode } from "../../connect/utils/codeHash";
 
 const api = anyApi.doctor.connect;
@@ -183,6 +184,33 @@ describe("confirmPhone", () => {
     expect((await getRow(t, foreign))?.attempts).toBe(0);
     const confirmed = await seedRow(t, d.userId, { status: "awaiting_install" });
     expect(await confirm(as, confirmed, CODE)).toEqual({ ok: false, code: "not_found" });
+  });
+
+  test("sending: code_sending без списания лимита и attempts (WR-08)", async () => {
+    const { t, d, as } = await setup();
+    const id = await seedRow(t, d.userId);
+    await t.run(async (ctx) => {
+      await ctx.db.patch(id, { sendState: "sending" });
+    });
+    const left = () =>
+      t.run(async (ctx) => {
+        const r = await rateLimiter.getValue(ctx, "connectCodeAttempt", { key: d.userId });
+        return r.value;
+      });
+    const before = await left();
+    expect(await confirm(as, id, CODE)).toEqual({ ok: false, code: "code_sending" });
+    expect(await confirm(as, id, WRONG)).toEqual({ ok: false, code: "code_sending" });
+    expect(await left()).toBe(before);
+    expect((await getRow(t, id))?.attempts).toBe(0);
+    // неверный формат при sending: формат проверяется первым
+    expect(await confirm(as, id, "12")).toEqual({ ok: false, code: "invalid_code", attemptsLeft: 5 });
+    // чужая строка в sending: BOLA раньше нового шага
+    const other = await seedDoctorAccount(t, { email: "o@x.kz", twoFactor: "valid", withClinic: true });
+    const foreign = await seedRow(t, other.userId);
+    await t.run(async (ctx) => {
+      await ctx.db.patch(foreign, { sendState: "sending" });
+    });
+    expect(await confirm(as, foreign, CODE)).toEqual({ ok: false, code: "not_found" });
   });
 
   test("31-я попытка за час по разным строкам -> rate_limited", async () => {

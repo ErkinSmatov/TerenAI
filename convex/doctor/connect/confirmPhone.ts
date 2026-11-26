@@ -38,6 +38,11 @@ export default verifiedDoctorMutation({
       return { ok: false as const, code: "not_found" as const };
     }
 
+    // WR-08: код ещё не выдан или отправка идёт; попытку и лимит не тратим.
+    if (own.sendState === "sending") {
+      return { ok: false as const, code: "code_sending" as const };
+    }
+
     // (3) Лимит ввода кодов на врача; дальше throw нет.
     const limit = await rateLimiter.limit(ctx, "connectCodeAttempt", {
       key: ctx.gate.userId,
