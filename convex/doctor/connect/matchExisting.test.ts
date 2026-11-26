@@ -20,6 +20,11 @@ afterEach(() => {
 
 type T = ReturnType<typeof makeTest>;
 
+function needDoctorId(d: { doctorId?: Id<"doctors"> }): Id<"doctors"> {
+  if (d.doctorId === undefined) throw new Error("seed: нет doctorId");
+  return d.doctorId;
+}
+
 const find = (t: T, phone: string, excludeUserId?: Id<"users">) =>
   t.run(async (ctx) => await findPatientByPhone(ctx, phone, { excludeUserId }));
 
@@ -186,6 +191,20 @@ describe("convertConnection", () => {
     const row = await seedRow(t, d.userId, "awaiting_code");
     const res = await t.run(async (ctx) => await convertConnection(ctx, row, p.userId, NOW));
     expect(res).toBe("unavailable");
+    expect(await t.run(async (ctx) => await ctx.db.get(row._id))).toBeNull();
+  });
+
+  test("WR-04: отозванный врач -> unavailable, связи нет, строка удалена", async () => {
+    const t = makeTest();
+    const d = await seedDoctorAccount(t, { email: "d@x.kz", withClinic: true });
+    const p = await seedPhonePatient(t, PHONE, { verified: true });
+    const row = await seedRow(t, d.userId, "awaiting_install");
+    await t.run(async (ctx) => {
+        await ctx.db.patch(needDoctorId(d), { status: "rejected" });
+      });
+    const res = await t.run(async (ctx) => await convertConnection(ctx, row, p.userId, NOW));
+    expect(res).toBe("unavailable");
+    expect(await t.run(async (ctx) => await ctx.db.query("observerLinks").collect())).toHaveLength(0);
     expect(await t.run(async (ctx) => await ctx.db.get(row._id))).toBeNull();
   });
 });

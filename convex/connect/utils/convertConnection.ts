@@ -13,6 +13,22 @@ export async function convertConnection(
   patientId: Id<"users">,
   now: number,
 ): Promise<"awaiting_patient" | "already_connected" | "unavailable"> {
+  // WR-04: строка живёт до 30 дней, врача могли отклонить или лишить клиники;
+  // запрос от него пациенту не создаём. Условие совпадает с шлюзом verifiedDoctor.
+  // Причину пациенту не раскрываем: ни запроса, ни push, ни аудита.
+  const doctor = await ctx.db
+    .query("doctors")
+    .withIndex("byUserId", (q) => q.eq("userId", row.doctorUserId))
+    .first();
+  if (
+    doctor?.status !== "verified" ||
+    doctor.clinicId === undefined ||
+    doctor.clinicRole === undefined
+  ) {
+    await ctx.db.delete(row._id);
+    return "unavailable";
+  }
+
   const result = await requestObservation(ctx, {
     observerId: row.doctorUserId,
     patientId,
