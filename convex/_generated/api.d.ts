@@ -168,6 +168,7 @@ import type * as tables_badges from "../tables/badges.js";
 import type * as tables_bloodPressureReadings from "../tables/bloodPressureReadings.js";
 import type * as tables_clinics from "../tables/clinics.js";
 import type * as tables_dailyAggregates from "../tables/dailyAggregates.js";
+import type * as tables_doctorNotes from "../tables/doctorNotes.js";
 import type * as tables_doctorSessions from "../tables/doctorSessions.js";
 import type * as tables_doctorTotp from "../tables/doctorTotp.js";
 import type * as tables_doctors from "../tables/doctors.js";
@@ -384,6 +385,7 @@ declare const fullApi: ApiFromModules<{
   "tables/bloodPressureReadings": typeof tables_bloodPressureReadings;
   "tables/clinics": typeof tables_clinics;
   "tables/dailyAggregates": typeof tables_dailyAggregates;
+  "tables/doctorNotes": typeof tables_doctorNotes;
   "tables/doctorSessions": typeof tables_doctorSessions;
   "tables/doctorTotp": typeof tables_doctorTotp;
   "tables/doctors": typeof tables_doctors;
