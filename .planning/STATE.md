@@ -4,12 +4,12 @@ milestone: v1.3
 milestone_name: milestone
 status: executing
 stopped_at: Phase 82 UI-SPEC verified (thresholds pending user approval)
-last_updated: "2026-11-26T21:48:39.781Z"
+last_updated: "2026-11-26T21:56:22.996Z"
 progress:
   total_phases: 26
   completed_phases: 14
   total_plans: 176
-  completed_plans: 159
+  completed_plans: 160
   percent: 54
 ---
 
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-08-05)
 ## Current Position
 
 Phase: 82 (terendesk) — EXECUTING
-Plan: 3 of 14
+Plan: 4 of 14
 Status: Ready to execute
 
 Next step: /gsd-discuss-phase 81
 
-Progress: [█████████░] 90%
+Progress: [█████████░] 91%
 
 ## Performance Metrics
 
@@ -106,6 +106,7 @@ Recent decisions affecting current work:
 - [Phase 79]: prod отложен пользователем для фазы 79 (prod-deferred): на prod ничего не выполнять; план 11 только на dev
 - [Phase 79]: 79-11: prod остаётся на шаге 1 схемы (recordedAt optional); шаг 2 на prod только после миграции и missing 0
 - [Phase 82]: 82-03: окна типа приёма пищи ±2 ч от слота (по умолчанию, ждёт утверждения)
+- [Phase ?]: [82-01] Пороги светофора утверждены 2026-11-27: полуоткрытые интервалы, ммоль/л, мг/дл /18
 
 ### Roadmap Evolution
 
@@ -169,6 +170,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-26T21:48:36.856Z
+Last session: 2026-11-26T21:56:20.342Z
 Stopped at: Phase 82 UI-SPEC verified (thresholds pending user approval)
 Resume file: None
