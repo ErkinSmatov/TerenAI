@@ -32,6 +32,10 @@ async function setup() {
 }
 const get = async (as: Sess, patientId: Id<"users">, periodDays = 7, mealDays = 7): Promise<Any> =>
   (await as.mutation(api.get.default as never, { patientId, periodDays, mealDays } as never)) as unknown as Any;
+function clinicOf(d: { clinicId?: Id<"clinics"> }): Id<"clinics"> {
+  if (!d.clinicId) throw new Error("no clinic");
+  return d.clinicId;
+}
 const logs = (t: T) => t.run(async (ctx) => ctx.db.query("accessLogs").collect());
 
 describe("doctor/patients/get", () => {
@@ -43,7 +47,7 @@ describe("doctor/patients/get", () => {
       await ctx.db.insert("doctorNotes", {
         patientId,
         authorUserId: d.userId,
-        clinicId: d.clinicId as Id<"clinics">,
+        clinicId: clinicOf(d),
         text: "заметка",
         createdAt: NOW,
       });
@@ -127,7 +131,7 @@ describe("doctor/patients/get", () => {
       await ctx.db.insert("doctorNotes", {
         patientId,
         authorUserId: d.userId,
-        clinicId: d.clinicId as Id<"clinics">,
+        clinicId: clinicOf(d),
         text: "секрет клиники",
         createdAt: NOW,
       });
