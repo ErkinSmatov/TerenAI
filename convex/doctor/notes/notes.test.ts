@@ -59,9 +59,14 @@ async function setup() {
   };
 }
 
+function requireClinic(id: Id<"clinics"> | undefined): Id<"clinics"> {
+  if (!id) throw new Error("clinic expected");
+  return id;
+}
+
 const visible = (t: T, d: { userId: Id<"users">; clinicId?: Id<"clinics"> }, p: Id<"users">) =>
   t.run(async (ctx) =>
-    listVisibleNotes(ctx, { userId: d.userId, clinicId: d.clinicId! }, p),
+    listVisibleNotes(ctx, { userId: d.userId, clinicId: requireClinic(d.clinicId) }, p),
   );
 
 describe("doctor/notes/create", () => {

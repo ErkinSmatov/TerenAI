@@ -131,6 +131,11 @@ describe("deleteUser: phoneConnections (WR-05)", () => {
   });
 });
 
+function requireClinic(id: Id<"clinics"> | undefined): Id<"clinics"> {
+  if (!id) throw new Error("clinic expected");
+  return id;
+}
+
 describe("deleteUser: doctorNotes (82-06)", () => {
   async function seedNotes() {
     const t = makeTest();
@@ -142,7 +147,7 @@ describe("deleteUser: doctorNotes (82-06)", () => {
         await ctx.db.insert("doctorNotes", {
           patientId: p.userId,
           authorUserId: a.userId,
-          clinicId: a.clinicId!,
+          clinicId: requireClinic(a.clinicId),
           text: `n${i}`,
           createdAt: NOW + i,
         });
@@ -162,7 +167,7 @@ describe("deleteUser: doctorNotes (82-06)", () => {
     const { t, a, b, p } = await seedNotes();
     await remove(t, a.userId, a.sessionId);
     const notes = await t.run(async (ctx) =>
-      listVisibleNotes(ctx, { userId: b.userId, clinicId: b.clinicId! }, p.userId),
+      listVisibleNotes(ctx, { userId: b.userId, clinicId: requireClinic(b.clinicId) }, p.userId),
     );
     expect(notes).toHaveLength(3);
     expect(notes.every((n) => n.authorName === null)).toBe(true);
