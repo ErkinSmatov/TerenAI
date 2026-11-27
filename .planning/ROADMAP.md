@@ -789,7 +789,7 @@ Plans:
 **Goal:** Врач видит всех своих пациентов со светофором состояния и открывает подробную карточку с данными.
 **Requirements**: DPAT-01, DPAT-02, DPAT-03, DPAT-04
 **Depends on:** Phase 79, Phase 80, Phase 81
-**Plans:** 8/14 plans executed
+**Plans:** 9/14 plans executed
 
 **Success Criteria** (what must be TRUE):
 
@@ -816,7 +816,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 82-09-PLAN.md — мутации doctor/patients/list и get, тесты BOLA, дедупа и noPhoto
+- [x] 82-09-PLAN.md — мутации doctor/patients/list и get, тесты BOLA, дедупа и noPhoto
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
