@@ -52,6 +52,7 @@ for (const k of [
   "accessLogs",
   "byObserverId",
   "byPatientIdAndAccessedAt",
+  "doctorNotesAsPatient",
   "weightEntries",
   "dailyAggregates",
   "aggregateRecalcQueue",

@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { anyApi } from "convex/server";
 import type { Id } from "../_generated/dataModel";
 import { makeTest } from "../test.setup";
+import { listVisibleNotes } from "../utils/doctor/notes";
 import { asSession, seedDoctorAccount, seedPhonePatient } from "../test.fixtures";
 
 const NOW = new Date("2026-11-26T10:00:00Z").getTime();
@@ -127,5 +128,43 @@ describe("deleteUser: phoneConnections (WR-05)", () => {
 
     expect(await t.run(async (ctx) => await ctx.db.get(p.userId))).toBeNull();
     expect(await t.run(async (ctx) => await ctx.db.get(link))).toBeNull();
+  });
+});
+
+describe("deleteUser: doctorNotes (82-06)", () => {
+  async function seedNotes() {
+    const t = makeTest();
+    const a = await seedDoctorAccount(t, { email: "a@x.kz", withClinic: true });
+    const b = await seedDoctorAccount(t, { email: "b@x.kz", clinicId: a.clinicId });
+    const p = await seedPhonePatient(t, PHONE, { verified: true });
+    await t.run(async (ctx) => {
+      for (let i = 0; i < 3; i++) {
+        await ctx.db.insert("doctorNotes", {
+          patientId: p.userId,
+          authorUserId: a.userId,
+          clinicId: a.clinicId!,
+          text: `n${i}`,
+          createdAt: NOW + i,
+        });
+      }
+    });
+    return { t, a, b, p };
+  }
+
+  test("удаление пациента удаляет его заметки", async () => {
+    const { t, p } = await seedNotes();
+    await remove(t, p.userId, p.sessionId);
+    const left = await t.run(async (ctx) => await ctx.db.query("doctorNotes").collect());
+    expect(left).toHaveLength(0);
+  });
+
+  test("удаление врача-автора оставляет заметки, автор null", async () => {
+    const { t, a, b, p } = await seedNotes();
+    await remove(t, a.userId, a.sessionId);
+    const notes = await t.run(async (ctx) =>
+      listVisibleNotes(ctx, { userId: b.userId, clinicId: b.clinicId! }, p.userId),
+    );
+    expect(notes).toHaveLength(3);
+    expect(notes.every((n) => n.authorName === null)).toBe(true);
   });
 });

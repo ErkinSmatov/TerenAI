@@ -61,7 +61,7 @@ async function setup() {
 
 const visible = (t: T, d: { userId: Id<"users">; clinicId?: Id<"clinics"> }, p: Id<"users">) =>
   t.run(async (ctx) =>
-    listVisibleNotes(ctx, { userId: d.userId, clinicId: d.clinicId as Id<"clinics"> }, p),
+    listVisibleNotes(ctx, { userId: d.userId, clinicId: d.clinicId! }, p),
   );
 
 describe("doctor/notes/create", () => {

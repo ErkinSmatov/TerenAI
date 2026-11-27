@@ -9,6 +9,7 @@ export const PURGE_BATCH = 500;
 export type PurgeTarget =
   | "accessLogsAsObserver"
   | "accessLogsAsPatient"
+  | "doctorNotesAsPatient"
   | "weightEntries"
   | "dailyAggregates"
   | "aggregateRecalcQueue";
@@ -31,6 +32,12 @@ export async function purgeBatch(
       rows = await ctx.db
         .query("accessLogs")
         .withIndex("byPatientIdAndAccessedAt", (q) => q.eq("patientId", userId))
+        .take(PURGE_BATCH);
+      break;
+    case "doctorNotesAsPatient":
+      rows = await ctx.db
+        .query("doctorNotes")
+        .withIndex("byPatientIdAndCreatedAt", (q) => q.eq("patientId", userId))
         .take(PURGE_BATCH);
       break;
     case "weightEntries":
@@ -67,6 +74,7 @@ const purgeUserRows = internalMutation({
     target: v.union(
       v.literal("accessLogsAsObserver"),
       v.literal("accessLogsAsPatient"),
+      v.literal("doctorNotesAsPatient"),
       v.literal("weightEntries"),
       v.literal("dailyAggregates"),
       v.literal("aggregateRecalcQueue"),

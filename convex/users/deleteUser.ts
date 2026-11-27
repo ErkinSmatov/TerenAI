@@ -212,6 +212,10 @@ const deleteUser = mutation({
     const purgeTargets: PurgeTarget[] = [
       "accessLogsAsObserver",
       "accessLogsAsPatient",
+      // Заметки врачей о пациенте уходят с его аккаунтом. Заметки, где
+      // удаляемый пользователь автор, остаются (история пациента в клинике;
+      // автор показывается как бывший сотрудник). Решение по умолчанию, A7.
+      "doctorNotesAsPatient",
       "weightEntries",
       "dailyAggregates",
       "aggregateRecalcQueue",
