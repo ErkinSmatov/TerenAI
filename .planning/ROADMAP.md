@@ -789,7 +789,7 @@ Plans:
 **Goal:** Врач видит всех своих пациентов со светофором состояния и открывает подробную карточку с данными.
 **Requirements**: DPAT-01, DPAT-02, DPAT-03, DPAT-04
 **Depends on:** Phase 79, Phase 80, Phase 81
-**Plans:** 9/14 plans executed
+**Plans:** 10/14 plans executed
 
 **Success Criteria** (what must be TRUE):
 
@@ -820,7 +820,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 82-10-PLAN.md — TerenDesk: convexApi + манифест, Server Actions, русские подписи
+- [x] 82-10-PLAN.md — TerenDesk: convexApi + манифест, Server Actions, русские подписи
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
