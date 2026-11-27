@@ -6,7 +6,8 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { mutation, query } from "../_generated/server";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { hasActiveObserverLink } from "../utils/observerAuth";
-import type { accessSectionValidator } from "../tables/accessLogs";
+import { shouldLogAccess } from "@/lib/observers/accessLog";
+import type { AccessSection } from "@/lib/observers/accessLog";
 import type { auditEventValidator, auditMetaValidator } from "../tables/auditEvents";
 
 /**
@@ -15,9 +16,10 @@ import type { auditEventValidator, auditMetaValidator } from "../tables/auditEve
  * Все функции convex/doctor/** и convex/admin/** создаются только через
  * билдеры этого файла (проверяет scripts/checks/doctorGate.check.mjs).
  * Актор берётся только из сессии, никогда из args. Данные пациента читаются
- * только в мутациях через accessPatient (D-15): каждое обращение пишет
- * accessLogs. Отказ мутации возвращается как { ok: false, code } без throw,
- * чтобы запись аудита access_denied не откатывалась (Pitfall 1). В аудит и
+ * только в мутациях через accessPatient (D-15). Отказ мутации возвращается как { ok: false, code } без throw,
+ * чтобы запись аудита access_denied не откатывалась (Pitfall 1). Каждое обращение
+проверяется; granted пишется не чаще 1 раза в 15 минут на тройку (82/D-02),
+denied — всегда. В аудит и
  * журналы пишутся только id и коды, ни значений данных, ни args.
  */
 
@@ -154,18 +156,65 @@ export async function accessPatient(
   ctx: MutationCtx,
   gate: GateCtx,
   patientId: Id<"users">,
-  section: Infer<typeof accessSectionValidator>
+  section: AccessSection | readonly AccessSection[]
 ): Promise<{ ok: true } | Denied> {
+  const sections = [...new Set(typeof section === "string" ? [section] : section)];
+  // Проверка связи на каждый вызов; дедуп касается только записи журнала.
   const granted = await hasActiveObserverLink(ctx, gate.userId, patientId);
-  await ctx.db.insert("accessLogs", {
-    observerId: gate.userId,
-    patientId,
-    section,
-    accessedAt: Date.now(),
-    channel: "web",
-    outcome: granted ? "granted" : "denied",
+  const now = Date.now();
+  if (!granted) {
+    await ctx.db.insert("accessLogs", {
+      observerId: gate.userId,
+      patientId,
+      section: sections[0],
+      accessedAt: now,
+      channel: "web",
+      outcome: "denied",
+    });
+    return { ok: false, code: "no_active_link" };
+  }
+  for (const sec of sections) {
+    const last = await ctx.db
+      .query("accessLogs")
+      .withIndex("byObserverIdAndPatientIdAndSectionAndAccessedAt", (q) =>
+        q.eq("observerId", gate.userId).eq("patientId", patientId).eq("section", sec)
+      )
+      .order("desc")
+      .filter((q) => q.neq(q.field("outcome"), "denied"))
+      .first();
+    if (shouldLogAccess(last?.accessedAt, now)) {
+      await ctx.db.insert("accessLogs", {
+        observerId: gate.userId,
+        patientId,
+        section: sec,
+        accessedAt: now,
+        channel: "web",
+        outcome: "granted",
+      });
+    }
+  }
+  return { ok: true };
+}
+
+/** Событие «врач открыл список пациентов»: не чаще 1 раза в 15 минут, без id пациентов (82/D-03). */
+export async function recordPatientListView(
+  ctx: MutationCtx,
+  gate: GateCtx,
+  rows: number
+): Promise<void> {
+  const last = await ctx.db
+    .query("auditEvents")
+    .withIndex("byActorUserIdAndEventAndAt", (q) =>
+      q.eq("actorUserId", gate.userId).eq("event", "patient_list_viewed")
+    )
+    .order("desc")
+    .first();
+  if (!shouldLogAccess(last?.at, Date.now())) return;
+  await writeAudit(ctx, {
+    event: "patient_list_viewed",
+    actorUserId: gate.userId,
+    meta: { fn: "doctor/patients/list", rows },
   });
-  return granted ? { ok: true } : { ok: false, code: "no_active_link" };
 }
 
 // Базовые билдеры convex-helpers: единственное место, где query и mutation
