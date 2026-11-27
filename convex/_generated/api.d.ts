@@ -204,6 +204,7 @@ import type * as utils_doctor_notes from "../utils/doctor/notes.js";
 import type * as utils_doctor_profileView from "../utils/doctor/profileView.js";
 import type * as utils_doctor_series from "../utils/doctor/series.js";
 import type * as utils_doctor_statusInputs from "../utils/doctor/statusInputs.js";
+import type * as utils_doctor_todayProgress from "../utils/doctor/todayProgress.js";
 import type * as utils_importGlucoseBatch from "../utils/importGlucoseBatch.js";
 import type * as utils_localDayBoundaries from "../utils/localDayBoundaries.js";
 import type * as utils_localMonthBounds from "../utils/localMonthBounds.js";
@@ -432,6 +433,7 @@ declare const fullApi: ApiFromModules<{
   "utils/doctor/profileView": typeof utils_doctor_profileView;
   "utils/doctor/series": typeof utils_doctor_series;
   "utils/doctor/statusInputs": typeof utils_doctor_statusInputs;
+  "utils/doctor/todayProgress": typeof utils_doctor_todayProgress;
   "utils/importGlucoseBatch": typeof utils_importGlucoseBatch;
   "utils/localDayBoundaries": typeof utils_localDayBoundaries;
   "utils/localMonthBounds": typeof utils_localMonthBounds;
