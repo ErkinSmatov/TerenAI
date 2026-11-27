@@ -71,6 +71,27 @@ describe("D-04: фото не утекают", () => {
     }
     await run("list", api.list.default, {});
 
+    // Строка списка (82-15): только явный набор полей, включая прогресс за сегодня.
+    const listed = (await as.mutation(api.list.default as never, {} as never)) as unknown as {
+      rows: Record<string, unknown>[];
+    };
+    expect(Object.keys(listed.rows[0]).sort()).toEqual(
+      [
+        "approximate",
+        "caloriesEaten",
+        "caloriesGoal",
+        "displayName",
+        "lastBloodPressure",
+        "lastGlucose",
+        "macroGoals",
+        "macros",
+        "patientId",
+        "status",
+        "steps",
+        "stepsGoal",
+      ].sort()
+    );
+
     const logNeedles = [...responseNeedles, NOTE_TEXT, "\"value\"", "systolic"];
     const audit = await t.run(async (ctx) => ctx.db.query("auditEvents").collect());
     const access = await t.run(async (ctx) => ctx.db.query("accessLogs").collect());

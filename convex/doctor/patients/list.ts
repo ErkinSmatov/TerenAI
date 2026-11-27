@@ -8,6 +8,7 @@ import {
   loadStatusInputs,
   type StatusInputs,
 } from "../../utils/doctor/statusInputs";
+import { loadTodayProgress, type TodayProgress } from "../../utils/doctor/todayProgress";
 import { recordPatientListView, verifiedDoctorMutation } from "../gateway";
 
 export const MAX_LIST_ROWS = 200;
@@ -19,7 +20,7 @@ export type PatientListRow = {
   approximate: boolean;
   lastGlucose: StatusInputs["lastGlucose"];
   lastBloodPressure: StatusInputs["lastBloodPressure"];
-};
+} & TodayProgress;
 
 // Список активных пациентов врача со светофором (DPAT-01, D-03). BOLA решает
 // сама выборка по ctx.gate.userId; accessPatient на строку не вызывается, иначе
@@ -43,6 +44,12 @@ export default verifiedDoctorMutation({
         glucose: inputs.glucose,
         bloodPressure: inputs.bloodPressure,
       });
+      const today = await loadTodayProgress(
+        ctx,
+        p.patientId,
+        inputs.timezoneOffsetMinutes,
+        now
+      );
       rows.push({
         patientId: p.patientId,
         displayName: patientDisplayName(user?.name, p.ordinal),
@@ -50,6 +57,7 @@ export default verifiedDoctorMutation({
         approximate: inputs.approximate,
         lastGlucose: inputs.lastGlucose,
         lastBloodPressure: inputs.lastBloodPressure,
+        ...today,
       });
     }
 

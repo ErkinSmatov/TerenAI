@@ -126,6 +126,38 @@ describe("doctor/patients/list", () => {
     expect(logs).toHaveLength(0);
   });
 
+  test("без данных: прогресс за сегодня нулевой, цели отсутствуют, шаги к цели 8000", async () => {
+    const { t, d, as } = await setup();
+    await mkPatient(t, d.userId, "active");
+    const row = (await list(as)).rows as Any[];
+    expect(row[0]).toMatchObject({
+      caloriesEaten: 0,
+      caloriesGoal: null,
+      macros: { protein: 0, fat: 0, carbs: 0 },
+      macroGoals: null,
+      steps: 0,
+      stepsGoal: 8000,
+    });
+  });
+
+  test("прогресс за сегодня: калории, БЖУ и шаги за сегодня из данных пациента, цели из профиля", async () => {
+    const { t, d, as } = await setup();
+    const p = await mkPatient(t, d.userId, "active");
+    await seedPatientData(t, p);
+    const rows = (await list(as)).rows as (Any & {
+      macroGoals: { protein: number } | null;
+      caloriesGoal: number | null;
+    })[];
+    expect(rows[0]).toMatchObject({
+      caloriesEaten: 300,
+      macros: { protein: 20, fat: 10, carbs: 30 },
+      steps: 5000,
+      stepsGoal: 8000,
+    });
+    expect(typeof rows[0].caloriesGoal).toBe("number");
+    expect(typeof rows[0].macroGoals?.protein).toBe("number");
+  });
+
   test("непроверенный врач получает not_verified значением", async () => {
     const { as } = await setup({ doctorStatus: "pending" });
     expect(await list(as)).toEqual({ ok: false, code: "not_verified" });
