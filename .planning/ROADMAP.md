@@ -789,7 +789,7 @@ Plans:
 **Goal:** Врач видит всех своих пациентов со светофором состояния и открывает подробную карточку с данными.
 **Requirements**: DPAT-01, DPAT-02, DPAT-03, DPAT-04
 **Depends on:** Phase 79, Phase 80, Phase 81
-**Plans:** 4/14 plans executed
+**Plans:** 5/14 plans executed
 
 **Success Criteria** (what must be TRUE):
 
@@ -809,7 +809,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 82-05-PLAN.md — дедуп аудита в шлюзе (accessPatient по разделам, событие списка)
+- [x] 82-05-PLAN.md — дедуп аудита в шлюзе (accessPatient по разделам, событие списка)
 - [ ] 82-06-PLAN.md — заметки врача: create/update/remove, видимость по клинике, очистка в deleteUser
 - [ ] 82-07-PLAN.md — выборки: активные пациенты, входы светофора с бюджетом чтений, профиль
 - [ ] 82-08-PLAN.md — выборки: ряды графиков 7/30/90 и лента питания без фото
