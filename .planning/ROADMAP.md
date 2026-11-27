@@ -789,7 +789,7 @@ Plans:
 **Goal:** Врач видит всех своих пациентов со светофором состояния и открывает подробную карточку с данными.
 **Requirements**: DPAT-01, DPAT-02, DPAT-03, DPAT-04
 **Depends on:** Phase 79, Phase 80, Phase 81
-**Plans:** 3/14 plans executed
+**Plans:** 4/14 plans executed
 
 **Success Criteria** (what must be TRUE):
 
@@ -805,7 +805,7 @@ Plans:
 - [x] 82-01-PLAN.md — утверждение порогов светофора (checkpoint) и модуль trafficLight; правка формулировок ROADMAP/REQUIREMENTS/UI-SPEC
 - [x] 82-02-PLAN.md — схема doctorNotes, литералы аудита, раздел notes, фикстуры, [BLOCKING] convex dev --once
 - [x] 82-03-PLAN.md — чистые модули: цель шагов 8000, тип приёма пищи, «Пациент №N», текст заметки
-- [ ] 82-04-PLAN.md — TerenDesk: проверка recharts (checkpoint), shadcn chart/textarea/progress/toggle-group, usePolling
+- [x] 82-04-PLAN.md — TerenDesk: проверка recharts (checkpoint), shadcn chart/textarea/progress/toggle-group, usePolling
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
